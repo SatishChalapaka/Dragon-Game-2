@@ -1,0 +1,250 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: path_7
+  m_Shader: {fileID: 4800000, guid: 57ccea3f2824dc64e8e5904167c6117f, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords:
+  - _HEIGHT_GRADIENT_ON
+  - _MACRO_VARIATION_ON
+  m_InvalidKeywords:
+  - _RECEIVESHADOWS_ON
+  - _USEADDITIONALLIGHTS_ON
+  - _USESCENEMAINLIGHT_ON
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses:
+  - MOTIONVECTORS
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _BumpMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _CliffBumpMap:
+        m_Texture: {fileID: 2800000, guid: 9d9ff4b1a39031e4c94d5a58cdb221f4, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _CliffMap:
+        m_Texture: {fileID: 2800000, guid: 410173f2661f25346ae35264853a4805, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _DetailAlbedoMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _DetailMask:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _DetailNormalMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _EmissionMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _GroundBumpMap:
+        m_Texture: {fileID: 2800000, guid: 78e598f8d69ec7e4cb840837fea58ed0, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _GroundMap:
+        m_Texture: {fileID: 2800000, guid: ae548727ed0abc645ad76b70534ca74f, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _HillBumpMap:
+        m_Texture: {fileID: 2800000, guid: 148f8d4b064331049947704a7a02d3d2, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _HillMap:
+        m_Texture: {fileID: 2800000, guid: c8f8067b6dfa91f4198f08adda858717, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Layer4BumpMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Layer4Map:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MainTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MetallicGlossMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _OcclusionMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _ParallaxMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _SpecGlossMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - unity_Lightmaps:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - unity_LightmapsInd:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - unity_ShadowMasks:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _AddPrecomputedVelocity: 0
+    - _AlphaClip: 0
+    - _AlphaToMask: 0
+    - _AntiTileContrast: 3
+    - _AntiTileRotation: 1
+    - _Blend: 0
+    - _BlendModePreserveSpecular: 1
+    - _BumpScale: 1
+    - _ClearCoatMask: 0
+    - _ClearCoatSmoothness: 0
+    - _CliffBumpScale: 1
+    - _CliffNoiseScale: 0.08
+    - _CliffNoiseStrength: 0
+    - _CliffScale: 0.01
+    - _CliffSlopeSoftness: 0.211
+    - _CliffSlopeThreshold: 0.084
+    - _CloudCoverage: 0.422
+    - _CloudShadowStrength: 0.304
+    - _CloudSoftness: 0.326
+    - _CoordSpace: 1
+    - _Cull: 2
+    - _Cutoff: 0.5
+    - _DetailAlbedoMapScale: 1
+    - _DetailNormalMapScale: 1
+    - _DiffuseStrength: 1
+    - _DiffuseWrap: 0
+    - _DstBlend: 0
+    - _DstBlendAlpha: 0
+    - _EnableAntiTiling: 0
+    - _EnableCliffLayer: 1
+    - _EnableCloudShadows: 1
+    - _EnableHeightGradient: 1
+    - _EnableHillLayer: 1
+    - _EnableLayer4: 0
+    - _EnableMacroVariation: 1
+    - _EnableNormalMaps: 1
+    - _EnableRimLight: 0
+    - _EnableSeamFix: 1
+    - _EnvironmentReflections: 1
+    - _GlossMapScale: 0
+    - _Glossiness: 0
+    - _GlossyReflections: 0
+    - _GradientRange: 20
+    - _GradientStartHeight: 0
+    - _GroundBumpScale: 1
+    - _GroundScale: 0.01
+    - _HeightNoiseScale: 0.08
+    - _HeightNoiseStrength: 2.02
+    - _HeightOffset: 27.73
+    - _HeightSpace: 1
+    - _HillBlendRange: 16.2
+    - _HillBumpScale: 1
+    - _HillScale: 0.03
+    - _HillStartHeight: 5
+    - _Layer4BumpScale: 1
+    - _Layer4Mode: 0
+    - _Layer4NoiseOctaves: 0.35
+    - _Layer4NoiseScale: 0.12
+    - _Layer4NoiseSpace: 0
+    - _Layer4Scale: 0.25
+    - _Layer4Softness: 0.15
+    - _Layer4Strength: 1
+    - _Layer4Threshold: 0.5
+    - _Layer4VertexChannel: 0
+    - _MacroNoiseScale: 0.03
+    - _MacroStrength: 0.3
+    - _Metallic: 0
+    - _OcclusionStrength: 1
+    - _Parallax: 0.005
+    - _QueueOffset: 0
+    - _ReceiveShadows: 1
+    - _RimIntensity: 0.65
+    - _RimLayer4Mask: 0
+    - _RimPower: 3.5
+    - _SeamNormalSmooth: 0.35
+    - _ShadowIntensity: 0.467
+    - _Shininess: 36
+    - _SlopeSpace: 0
+    - _Smoothness: 0.5
+    - _SmoothnessTextureChannel: 0
+    - _SpecularHighlights: 1
+    - _SpecularIntensity: 0.45
+    - _SrcBlend: 1
+    - _SrcBlendAlpha: 1
+    - _Surface: 0
+    - _TriplanarSharpness: 4
+    - _UseAdditionalLights: 1
+    - _UseSceneMainLight: 1
+    - _WorkflowMode: 1
+    - _XRMotionVectorsPass: 1
+    - _ZWrite: 1
+    m_Colors:
+    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
+    - _CliffColor: {r: 1, g: 0.83867925, b: 0.7311321, a: 1}
+    - _CloudOffset: {r: 0, g: 0, b: 0, a: 0}
+    - _CloudScale: {r: 0.02, g: 0.02, b: 0, a: 0}
+    - _CloudSpeed: {r: 0.31, g: 0.04, b: 0, a: 0}
+    - _Color: {r: 1, g: 1, b: 1, a: 1}
+    - _CustomLightColor: {r: 1, g: 0.96, b: 0.9, a: 1}
+    - _CustomLightDir: {r: 0.4, g: 0.8, b: 0.3, a: 0}
+    - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
+    - _GradientHighColor: {r: 1, g: 0.95, b: 0.85, a: 1}
+    - _GradientLowColor: {r: 0.95, g: 0.85, b: 0.75, a: 1}
+    - _GroundColor: {r: 1, g: 1, b: 1, a: 1}
+    - _HillColor: {r: 1, g: 0.86622804, b: 0.7122642, a: 1}
+    - _Layer4Color: {r: 1, g: 1, b: 1, a: 1}
+    - _Layer4Emission: {r: 0, g: 0, b: 0, a: 1}
+    - _MacroColorA: {r: 1, g: 0.96, b: 0.88, a: 1}
+    - _MacroColorB: {r: 0.88, g: 0.76, b: 0.62, a: 1}
+    - _ReferenceNormalWS: {r: 0, g: 1, b: 0, a: 0}
+    - _RimColor: {r: 0.6, g: 0.85, b: 1, a: 1}
+    - _ShadowColor: {r: 0, g: 0, b: 0, a: 1}
+    - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
+    - _UnlitAmbient: {r: 0.32, g: 0.22, b: 0.16, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!114 &7992842250604910554
+MonoBehaviour:
+  m_ObjectHideFlags: 11
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0353a89b1f911e48b9e16bdc9f2e058, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Editor::UnityEditor.Rendering.Universal.AssetVersion
+  version: 10

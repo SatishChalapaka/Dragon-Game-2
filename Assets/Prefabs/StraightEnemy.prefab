@@ -94,7 +94,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a4abdac6ff9f20040b62536cc8270741, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  movementType: 14
+  movementType: 6
   moveSpeed: 4
   entryMoveSpeed: 5
   entryViewportY: 0.5

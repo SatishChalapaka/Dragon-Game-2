@@ -87,6 +87,7 @@ public class RewardPickup : MonoBehaviour
         // Apply health reward directly.
         if (rewardType == RewardType.Health)
         {
+            pooledObject.ReturnToPool();
             if (dragonHealth.CurrentHealth >= dragonHealth.MaxHealth)
                 return;
 
