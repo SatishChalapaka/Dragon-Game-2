@@ -1,5 +1,6 @@
 
 using System;
+using System.Collections;
 using UnityEngine;
 
 [RequireComponent(typeof(Health))]
@@ -9,12 +10,17 @@ public class PlayerDeathHandler : MonoBehaviour
     [SerializeField] private GameObject deathEffectPrefab;
     [SerializeField] private ObjectPoolManager poolManager;
 
+    [Header("Death Effect Timing")]
+    [SerializeField, Min(0f)] private float defeatPanelDelay = 2f;
+
     [Header("Disable On Death")]
     [SerializeField] private MonoBehaviour[] disableOnDeath;
     [SerializeField] private Collider[] collidersToDisable;
+    [SerializeField] private Renderer[] renderersToHide;
 
     private Health health;
     private bool hasHandledDeath;
+    private Coroutine deathRoutine;
 
     public event Action PlayerDied;
 
@@ -38,6 +44,12 @@ public class PlayerDeathHandler : MonoBehaviour
     {
         if (health != null)
             health.OnDied -= HandlePlayerDeath;
+
+        if (deathRoutine != null)
+        {
+            StopCoroutine(deathRoutine);
+            deathRoutine = null;
+        }
     }
 
     private void HandlePlayerDeath(Health deadHealth)
@@ -50,10 +62,10 @@ public class PlayerDeathHandler : MonoBehaviour
         PlayDeathEffect();
 
         DisablePlayerControls();
-
         DisablePlayerColliders();
+        HidePlayerVisuals();
 
-        PlayerDied?.Invoke();
+        deathRoutine = StartCoroutine(ShowDefeatAfterDelay());
 
         Debug.Log("Player has died!");
     }
@@ -61,24 +73,28 @@ public class PlayerDeathHandler : MonoBehaviour
     private void PlayDeathEffect()
     {
         if (deathEffectPrefab == null)
+        {
+            Debug.LogError("Death effect prefab is missing!");
             return;
+        }
 
         if (poolManager == null)
             poolManager = ObjectPoolManager.Instance;
 
         if (poolManager == null)
         {
-            Debug.LogWarning(
-                "ObjectPoolManager not found. Cannot play player death effect."
-            );
+            Debug.LogError("ObjectPoolManager not found!");
             return;
         }
 
-        poolManager.Get(
+        GameObject effect = poolManager.Get(
             deathEffectPrefab,
             transform.position,
             Quaternion.identity
         );
+
+        if (effect != null)
+            Debug.Log("Death effect spawned successfully!");
     }
 
     private void DisablePlayerControls()
@@ -98,6 +114,53 @@ public class PlayerDeathHandler : MonoBehaviour
         {
             if (playerCollider != null)
                 playerCollider.enabled = false;
+        }
+    }
+
+    private void HidePlayerVisuals()
+    {
+        foreach (Renderer playerRenderer in renderersToHide)
+        {
+            if (playerRenderer != null)
+                playerRenderer.enabled = false;
+        }
+    }
+
+    private IEnumerator ShowDefeatAfterDelay()
+    {
+        yield return new WaitForSeconds(defeatPanelDelay);
+
+        PlayerDied?.Invoke();
+
+        deathRoutine = null;
+    }
+
+    public void ResetDeathState()
+    {
+        hasHandledDeath = false;
+
+        if (deathRoutine != null)
+        {
+            StopCoroutine(deathRoutine);
+            deathRoutine = null;
+        }
+
+        foreach (MonoBehaviour component in disableOnDeath)
+        {
+            if (component != null && component != this)
+                component.enabled = true;
+        }
+
+        foreach (Collider playerCollider in collidersToDisable)
+        {
+            if (playerCollider != null)
+                playerCollider.enabled = true;
+        }
+
+        foreach (Renderer playerRenderer in renderersToHide)
+        {
+            if (playerRenderer != null)
+                playerRenderer.enabled = true;
         }
     }
 }

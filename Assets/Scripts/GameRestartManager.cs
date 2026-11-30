@@ -12,8 +12,10 @@ public class GameRestartManager : MonoBehaviour
     [SerializeField] private DragonMovement dragonMovement;
     [SerializeField] private DragonRotation dragonRotation;
     [SerializeField] private Health dragonHealth;
+    [SerializeField] private PlayerDeathHandler playerDeathHandler;
 
     private bool isRestarting;
+    private bool restartAfterDefeat;
 
     public void PrepareForMainMenu()
     {
@@ -25,8 +27,26 @@ public class GameRestartManager : MonoBehaviour
         Debug.Log("Gameplay objects cleared before Main Menu.");
     }
 
+    public void MarkRestartAfterDefeat()
+    {
+        restartAfterDefeat = true;
+    }
+
     public void ResumeAfterMainMenu()
     {
+        if (restartAfterDefeat)
+        {
+            restartAfterDefeat = false;
+
+            ResetDragon();
+
+            if (waveManager != null)
+                waveManager.RestartAfterDefeat();
+
+            Debug.Log("Gameplay restarted after Defeat.");
+            return;
+        }
+
         if (waveManager != null)
             waveManager.ResumeAfterMainMenu();
     }
@@ -44,14 +64,30 @@ public class GameRestartManager : MonoBehaviour
 
         isRestarting = true;
 
-        // Remember the current wave and stop its coroutine.
         if (waveManager != null)
             waveManager.PrepareForMainMenu();
 
-        // Clear old enemies, fireballs, rewards and formations.
         ClearTransientGameplayObjects();
 
-        // Restore the dragon.
+        ResetDragon();
+
+        GameStateManager.Instance.SetState(
+            GameStateManager.GameState.Playing
+        );
+
+        if (waveManager != null)
+            waveManager.RestartAfterDefeat();
+
+        Debug.Log("Current wave restarted.");
+
+        isRestarting = false;
+    }
+
+    private void ResetDragon()
+    {
+        if (playerDeathHandler != null)
+            playerDeathHandler.ResetDeathState();
+
         if (dragonMovement != null)
             dragonMovement.ResetMovement();
 
@@ -60,30 +96,13 @@ public class GameRestartManager : MonoBehaviour
 
         if (dragonHealth != null)
             dragonHealth.ResetHealth();
-
-        // Do not reset XP or permanent gold here.
-
-        GameStateManager.Instance.SetState(
-            GameStateManager.GameState.Playing
-        );
-
-        // Start the same wave again.
-        if (waveManager != null)
-            waveManager.ResumeAfterMainMenu();
-
-        Debug.Log("Current wave restarted.");
-
-        isRestarting = false;
     }
 
     private void ClearTransientGameplayObjects()
     {
-        // Return pooled objects so old fireballs and enemies
-        // cannot reappear when GameplayRoot is enabled.
         if (poolManager != null)
             poolManager.ReturnAllActiveObjects();
 
-        // Formation roots are not pooled.
         if (enemySpawner != null)
             enemySpawner.ClearFormations();
     }

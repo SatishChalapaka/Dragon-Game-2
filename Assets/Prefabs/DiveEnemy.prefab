@@ -19,7 +19,7 @@ GameObject:
   - component: {fileID: 4602183277846371435}
   - component: {fileID: 2638470604935076956}
   m_Layer: 8
-  m_Name: StraightEnemy
+  m_Name: DiveEnemy
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

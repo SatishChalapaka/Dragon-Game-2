@@ -71,11 +71,18 @@ public class Health : MonoBehaviour, IDamageable
     }
 
     private void Die()
-    {
-        if (IsDead)
-            return;
+{
+    if (IsDead) return;
 
-        IsDead = true;
-        OnDied?.Invoke(this);
-    }
+    IsDead = true;
+
+    Debug.Log("HEALTH: Die() called!");
+
+    if (OnDied == null)
+        Debug.LogError("HEALTH: Nobody subscribed to OnDied!");
+    else
+        Debug.Log("HEALTH: OnDied subscribers found!");
+
+    OnDied?.Invoke(this);
+}
 }

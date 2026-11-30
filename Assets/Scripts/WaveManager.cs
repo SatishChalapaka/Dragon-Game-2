@@ -614,4 +614,28 @@ public class WaveManager : MonoBehaviour
 
         StartNextWave();
     }
+
+public void RestartAfterDefeat()
+{
+    if (waveCoroutine != null)
+    {
+        StopCoroutine(waveCoroutine);
+        waveCoroutine = null;
+    }
+
+    isWaveActive = false;
+    isWaitingForNextWave = false;
+    isSuspendedForMenu = false;
+
+    activeEnemyCount = 0;
+
+    // Keep the current wave selected.
+    // StartNextWave increments the index when the routine begins.
+    currentWaveIndex = Mathf.Max(-1, currentWaveIndex - 1);
+
+    StartNextWave();
+
+    Debug.Log("Restarting the current wave after Defeat.");
+}
+
 }
