@@ -73,7 +73,7 @@ MonoBehaviour:
   bossViewportHeight: 0.85
   horizontalScreenPadding: 0.12
   horizontalRange: 4
-  horizontalSpeed: 1.5
+  horizontalSpeed: 0.8
   speedMultiplier: 2
 --- !u!54 &5559456586897796678
 Rigidbody:
