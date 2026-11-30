@@ -9,13 +9,16 @@ public class MainMenuController : MonoBehaviour
     [SerializeField] private GameObject gameplayHUD;
     [SerializeField] private GameObject settingsPanel;
 
+    [Header("TopBar")]
+    [SerializeField] private GameObject topBar;
+
+    [Header("Shop")]
+    [SerializeField] private GameObject shopPanel;
+
     [Header("Gameplay References")]
     [SerializeField] private GameObject gameplayRoot;
     [SerializeField] private GameRestartManager gameRestartManager;
     [SerializeField] private DragonPlayerSpawner dragonPlayerSpawner;
-
-    [Header("Main Menu Dragon Preview")]
-    [SerializeField] private GameObject mainMenuDragonPreviewRoot;
 
     [Header("Buttons")]
     [SerializeField] private Button playButton;
@@ -50,7 +53,7 @@ public class MainMenuController : MonoBehaviour
         if (gameStateManager == null)
         {
             Debug.LogError(
-                "MainMenuController: GameStateManager instance not found!",
+                "MainMenuController: GameStateManager not found!",
                 this
             );
             return;
@@ -93,19 +96,26 @@ public class MainMenuController : MonoBehaviour
         if (isStartingGame)
             return;
 
-        if (gameStateManager == null)
-            return;
-
-        if (gameStateManager.CurrentState !=
+        if (gameStateManager == null ||
+            gameStateManager.CurrentState !=
             GameStateManager.GameState.MainMenu)
             return;
 
         if (dragonPlayerSpawner == null)
         {
-            Debug.LogError(
-                "MainMenuController: DragonPlayerSpawner is missing!",
-                this
-            );
+            Debug.LogError("DragonPlayerSpawner is missing!");
+            return;
+        }
+
+        if (MeatManager.Instance == null)
+        {
+            Debug.LogError("MeatManager is missing!");
+            return;
+        }
+
+        if (!MeatManager.Instance.HasEnoughMeat)
+        {
+            Debug.Log("Not enough meat!");
             return;
         }
 
@@ -114,22 +124,25 @@ public class MainMenuController : MonoBehaviour
         if (settingsPanel != null)
             settingsPanel.SetActive(false);
 
-        // Spawn the selected gameplay dragon.
+        // Spawn selected dragon.
         bool spawnSuccessful =
             dragonPlayerSpawner.SpawnSelectedDragon();
 
         if (!spawnSuccessful ||
             !dragonPlayerSpawner.HasSpawnedDragon())
         {
-            Debug.LogError(
-                "MainMenuController: Gameplay dragon could not be spawned!"
-            );
-
+            Debug.LogError("Gameplay dragon could not be spawned!");
             isStartingGame = false;
             return;
         }
 
-        // Enter gameplay.
+        // Spend meat only after successful spawning.
+        if (!MeatManager.Instance.TrySpendBattleMeat())
+        {
+            isStartingGame = false;
+            return;
+        }
+
         gameStateManager.SetState(
             GameStateManager.GameState.Playing
         );
@@ -137,7 +150,7 @@ public class MainMenuController : MonoBehaviour
         hasEnteredGameplay = true;
         isStartingGame = false;
 
-        Debug.Log("Gameplay started with selected dragon.");
+        Debug.Log("Gameplay started.");
     }
 
     // =========================================
@@ -162,7 +175,6 @@ public class MainMenuController : MonoBehaviour
 
     private void QuitGame()
     {
-        Debug.Log("Quit Game");
         Application.Quit();
     }
 
@@ -174,7 +186,6 @@ public class MainMenuController : MonoBehaviour
         GameStateManager.GameState newState)
     {
         GameStateManager.GameState oldState = previousState;
-
         previousState = newState;
 
         bool isMainMenu =
@@ -197,15 +208,14 @@ public class MainMenuController : MonoBehaviour
             if (gameplayRoot != null)
                 gameplayRoot.SetActive(false);
 
-            // SHOW the Main Menu dragon preview.
-            if (mainMenuDragonPreviewRoot != null)
-                mainMenuDragonPreviewRoot.SetActive(true);
-
-            Debug.Log("Main Menu preview enabled.");
+            // TopBar visible in Main Menu and Shop.
+            if (topBar != null)
+                topBar.SetActive(true);
 
             return;
         }
 
+        // Gameplay, Pause, Defeat and Victory.
         if (mainMenuPanel != null)
             mainMenuPanel.SetActive(false);
 
@@ -215,11 +225,14 @@ public class MainMenuController : MonoBehaviour
         if (gameplayRoot != null)
             gameplayRoot.SetActive(true);
 
-        // HIDE the Main Menu dragon preview during gameplay.
-        if (mainMenuDragonPreviewRoot != null)
-            mainMenuDragonPreviewRoot.SetActive(false);
+        // Hide TopBar during gameplay.
+        if (topBar != null)
+            topBar.SetActive(false);
 
-        // Resume only when transitioning from Main Menu to Playing.
+        // Hide Shop when entering gameplay.
+        if (shopPanel != null)
+            shopPanel.SetActive(false);
+
         if (oldState == GameStateManager.GameState.MainMenu &&
             newState == GameStateManager.GameState.Playing &&
             hasEnteredGameplay &&

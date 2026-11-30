@@ -8,21 +8,30 @@ public class BackgroundScroller : MonoBehaviour
     [Serializable]
     private class BackgroundLayer
     {
+        [Header("Chunks")]
         public Transform[] segments;
 
+        [Header("Movement")]
         public float moveSpeed = 8f;
+
+        [Header("Chunk Settings")]
         public float segmentLength = 32f;
+
+        [Header("Recycling")]
+        public float recycleDistanceBehindDragon = 15f;
+        public float gapBetweenChunks = 0f;
     }
 
     [Header("References")]
     [SerializeField] private Transform dragon;
 
     [Header("Background Layers")]
-    [SerializeField] private List<BackgroundLayer> layers =
+    [SerializeField]
+    private List<BackgroundLayer> layers =
         new List<BackgroundLayer>();
 
     // =========================================
-    // RUNTIME DRAGON ASSIGNMENT
+    // DRAGON ASSIGNMENT
     // =========================================
 
     public void SetDragon(Transform dragonTransform)
@@ -33,22 +42,17 @@ public class BackgroundScroller : MonoBehaviour
                 "BackgroundScroller: Cannot assign null dragon!",
                 this
             );
-
             return;
         }
 
         dragon = dragonTransform;
 
-        Debug.Log(
-            "BackgroundScroller: Dragon assigned: " + dragon.name
-        );
+        Debug.Log("BackgroundScroller: Dragon assigned.");
     }
 
     public void ClearDragon()
     {
         dragon = null;
-
-        Debug.Log("BackgroundScroller: Dragon reference cleared.");
     }
 
     // =========================================
@@ -67,7 +71,7 @@ public class BackgroundScroller : MonoBehaviour
     }
 
     // =========================================
-    // SCROLL BACKGROUND
+    // SCROLL LAYER
     // =========================================
 
     private void ScrollLayer(BackgroundLayer layer)
@@ -80,7 +84,7 @@ public class BackgroundScroller : MonoBehaviour
         float movement =
             layer.moveSpeed * Time.deltaTime;
 
-        // Move all segments towards negative Z.
+        // Move all chunks towards negative Z.
         foreach (Transform segment in layer.segments)
         {
             if (segment == null)
@@ -89,39 +93,48 @@ public class BackgroundScroller : MonoBehaviour
             segment.position += Vector3.back * movement;
         }
 
-        // Find the furthest segment ahead.
-        float furthestZ = float.MinValue;
-
-        foreach (Transform segment in layer.segments)
-        {
-            if (segment == null)
-                continue;
-
-            furthestZ = Mathf.Max(
-                furthestZ,
-                segment.position.z
-            );
-        }
-
-        // Recycle segments behind the dragon.
         float recycleThreshold =
-            dragon.position.z - layer.segmentLength;
+            dragon.position.z -
+            layer.recycleDistanceBehindDragon;
 
+        // Recycle chunks that passed behind the dragon.
         foreach (Transform segment in layer.segments)
         {
             if (segment == null)
                 continue;
 
-            if (segment.position.z <= recycleThreshold)
+            float chunkBackZ =
+                segment.position.z - layer.segmentLength * 0.5f;
+
+            if (chunkBackZ > recycleThreshold)
+                continue;
+
+            // Find the furthest chunk in front.
+            float furthestFrontZ = float.MinValue;
+
+            foreach (Transform other in layer.segments)
             {
-                Vector3 position = segment.position;
+                if (other == null || other == segment)
+                    continue;
 
-                furthestZ += layer.segmentLength;
+                float otherFrontZ =
+                    other.position.z + layer.segmentLength * 0.5f;
 
-                position.z = furthestZ;
-
-                segment.position = position;
+                furthestFrontZ = Mathf.Max(
+                    furthestFrontZ,
+                    otherFrontZ
+                );
             }
+
+            // Move the recycled chunk to the front.
+            Vector3 newPosition = segment.position;
+
+            newPosition.z =
+                furthestFrontZ +
+                layer.segmentLength * 0.5f +
+                layer.gapBetweenChunks;
+
+            segment.position = newPosition;
         }
     }
 }

@@ -9,11 +9,17 @@ public class GoldManager : MonoBehaviour
     [Header("Gold Settings")]
     [SerializeField] private int startingGold = 0;
 
+    [Header("Gem Settings")]
+    [SerializeField] private int startingGems = 0;
+
     private const string GOLD_KEY = "DragonFury_TotalGold";
+    private const string GEMS_KEY = "DragonFury_TotalGems";
 
     public int TotalGold { get; private set; }
+    public int TotalGems { get; private set; }
 
     public event Action<int> OnGoldChanged;
+    public event Action<int> OnGemsChanged;
 
     private void Awake()
     {
@@ -25,23 +31,41 @@ public class GoldManager : MonoBehaviour
 
         Instance = this;
 
+        LoadCurrencies();
+    }
+
+    private void LoadCurrencies()
+    {
         TotalGold = PlayerPrefs.GetInt(
             GOLD_KEY,
             startingGold
         );
-    }
-private void Update()
-{
-    if (Input.GetKeyDown(KeyCode.G))
-    {
-        AddGold(10);
+
+        TotalGems = PlayerPrefs.GetInt(
+            GEMS_KEY,
+            startingGems
+        );
+
+        Debug.Log(
+            "Currencies Loaded | Gold: " +
+            TotalGold + " | Gems: " + TotalGems
+        );
     }
 
-    if (Input.GetKeyDown(KeyCode.H))
+    private void Update()
     {
-        SpendGold(5);
+        // Testing shortcuts.
+        if (Input.GetKeyDown(KeyCode.G))
+        {
+            AddGold(1000);
+        }
+
+        if (Input.GetKeyDown(KeyCode.H))
+        {
+            SpendGold(500);
+        }
     }
-}
+
     private void OnEnable()
     {
         RewardPickup.OnRewardCollected += HandleRewardCollected;
@@ -52,6 +76,16 @@ private void Update()
         RewardPickup.OnRewardCollected -= HandleRewardCollected;
     }
 
+    private void OnDestroy()
+    {
+        if (Instance == this)
+            Instance = null;
+    }
+
+    // =========================================
+    // REWARD PICKUP
+    // =========================================
+
     private void HandleRewardCollected(
         RewardPickup.RewardType type,
         int amount)
@@ -61,6 +95,10 @@ private void Update()
 
         AddGold(amount);
     }
+
+    // =========================================
+    // GOLD
+    // =========================================
 
     public void AddGold(int amount)
     {
@@ -105,5 +143,66 @@ private void Update()
         SaveGold();
 
         OnGoldChanged?.Invoke(TotalGold);
+    }
+
+    // =========================================
+    // GEMS
+    // =========================================
+
+    public void AddGems(int amount)
+    {
+        if (amount <= 0)
+            return;
+
+        TotalGems += amount;
+
+        SaveGems();
+
+        OnGemsChanged?.Invoke(TotalGems);
+
+        Debug.Log("Total Gems: " + TotalGems);
+    }
+
+    public bool SpendGems(int amount)
+    {
+        if (amount <= 0 || TotalGems < amount)
+            return false;
+
+        TotalGems -= amount;
+
+        SaveGems();
+
+        OnGemsChanged?.Invoke(TotalGems);
+
+        Debug.Log("Gems Spent: " + amount);
+
+        return true;
+    }
+
+    private void SaveGems()
+    {
+        PlayerPrefs.SetInt(GEMS_KEY, TotalGems);
+        PlayerPrefs.Save();
+    }
+
+    public void ResetGems()
+    {
+        TotalGems = startingGems;
+
+        SaveGems();
+
+        OnGemsChanged?.Invoke(TotalGems);
+    }
+
+    // =========================================
+    // RESET ALL CURRENCIES
+    // =========================================
+
+    public void ResetAllCurrencies()
+    {
+        ResetGold();
+        ResetGems();
+
+        Debug.Log("All currencies reset.");
     }
 }

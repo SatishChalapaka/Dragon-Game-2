@@ -21,12 +21,14 @@ public class DragonCardUI : MonoBehaviour
     [SerializeField] private TMP_Text purchaseButtonText;
 
     [Header("Card Colors")]
-    [SerializeField] private Color selectedColor =
+    [SerializeField]
+    private Color selectedColor =
         new Color(0.3f, 1f, 0.2f);
 
     [SerializeField] private Color normalColor = Color.white;
 
     private DragonData dragonData;
+
     private Action<DragonData> onSelected;
     private Action<DragonData> onPurchase;
 
@@ -37,6 +39,10 @@ public class DragonCardUI : MonoBehaviour
         if (cardButton == null)
             cardButton = GetComponent<Button>();
     }
+
+    // =========================================
+    // CARD SETUP
+    // =========================================
 
     public void Setup(
         DragonData data,
@@ -63,6 +69,7 @@ public class DragonCardUI : MonoBehaviour
         Action<DragonData> purchaseCallback)
     {
         dragonData = data;
+
         onSelected = selectionCallback;
         onPurchase = purchaseCallback;
 
@@ -70,12 +77,12 @@ public class DragonCardUI : MonoBehaviour
             return;
 
         if (dragonNameText != null)
-            dragonNameText.text = data.dragonName;
+            dragonNameText.text = dragonData.dragonName;
 
         if (dragonIcon != null)
         {
-            dragonIcon.sprite = data.dragonIcon;
-            dragonIcon.enabled = data.dragonIcon != null;
+            dragonIcon.sprite = dragonData.dragonIcon;
+            dragonIcon.enabled = dragonData.dragonIcon != null;
             dragonIcon.preserveAspect = true;
         }
 
@@ -85,7 +92,11 @@ public class DragonCardUI : MonoBehaviour
             lockIcon.SetActive(locked);
 
         if (equippedText != null)
-            equippedText.gameObject.SetActive(isSelected);
+        {
+            equippedText.gameObject.SetActive(
+                isUnlocked && isSelected
+            );
+        }
 
         if (cardBackground != null)
         {
@@ -101,35 +112,59 @@ public class DragonCardUI : MonoBehaviour
             goldPriceText.text = goldPrice.ToString("N0");
 
         if (purchaseButtonText != null)
-            purchaseButtonText.text = "UNLOCK";
+            purchaseButtonText.text = "PURCHASE";
 
+        // Card selection.
         if (cardButton != null)
         {
-            cardButton.interactable = isUnlocked;
+            cardButton.interactable = true;
 
             cardButton.onClick.RemoveListener(HandleCardClick);
             cardButton.onClick.AddListener(HandleCardClick);
         }
 
+        // Purchase button inside the card.
         if (purchaseButton != null)
         {
-            purchaseButton.onClick.RemoveListener(HandlePurchaseClick);
-            purchaseButton.onClick.AddListener(HandlePurchaseClick);
+            purchaseButton.onClick.RemoveListener(
+                HandlePurchaseClick
+            );
+
+            purchaseButton.onClick.AddListener(
+                HandlePurchaseClick
+            );
+
             purchaseButton.interactable = locked;
         }
     }
 
+    // =========================================
+    // CARD CLICK
+    // =========================================
+
     private void HandleCardClick()
     {
-        if (dragonData != null)
-            onSelected?.Invoke(dragonData);
+        if (dragonData == null)
+            return;
+
+        onSelected?.Invoke(dragonData);
     }
+
+    // =========================================
+    // PURCHASE CLICK
+    // =========================================
 
     private void HandlePurchaseClick()
     {
-        if (dragonData != null)
-            onPurchase?.Invoke(dragonData);
+        if (dragonData == null)
+            return;
+
+        onPurchase?.Invoke(dragonData);
     }
+
+    // =========================================
+    // CLEANUP
+    // =========================================
 
     private void OnDestroy()
     {
@@ -137,6 +172,10 @@ public class DragonCardUI : MonoBehaviour
             cardButton.onClick.RemoveListener(HandleCardClick);
 
         if (purchaseButton != null)
-            purchaseButton.onClick.RemoveListener(HandlePurchaseClick);
+        {
+            purchaseButton.onClick.RemoveListener(
+                HandlePurchaseClick
+            );
+        }
     }
 }

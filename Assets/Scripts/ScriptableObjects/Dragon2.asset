@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 434c856f826bca447baab6b072484fe7, type: 3}
   m_Name: Dragon2
   m_EditorClassIdentifier: 
-  dragonID: dragon_001
+  dragonID: dragon_002
   dragonName: Scarlet Dragon
   description: 
   dragonPrefab: {fileID: 2343169450496417294, guid: e3dedc866a856d14a9cc2de091d74049,

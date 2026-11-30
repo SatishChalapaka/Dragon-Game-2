@@ -22,14 +22,30 @@ public class DragonCollectionUI : MonoBehaviour
 
     [Header("Dragon Prices")]
     [SerializeField] private int defaultGoldCost = 500;
-    [SerializeField] private List<DragonUnlockPrice> dragonPrices =
+
+    [SerializeField]
+    private List<DragonUnlockPrice> dragonPrices =
         new List<DragonUnlockPrice>();
 
     private readonly List<DragonCardUI> spawnedCards =
         new List<DragonCardUI>();
 
+    private bool isInitialized;
+
+    // =========================================
+    // INITIALIZATION
+    // =========================================
+
     private void Start()
     {
+        Initialize();
+    }
+
+    private void Initialize()
+    {
+        if (isInitialized)
+            return;
+
         if (collectionManager == null)
             collectionManager = DragonCollectionManager.Instance;
 
@@ -38,27 +54,42 @@ public class DragonCollectionUI : MonoBehaviour
 
         if (collectionManager == null)
         {
-            Debug.LogError("DragonCollectionManager missing!", this);
+            Debug.LogError(
+                "DragonCollectionUI: DragonCollectionManager missing!",
+                this
+            );
             return;
         }
 
         if (goldManager == null)
         {
-            Debug.LogError("GoldManager missing!", this);
+            Debug.LogError(
+                "DragonCollectionUI: GoldManager missing!",
+                this
+            );
             return;
         }
 
         if (content == null || dragonCardPrefab == null)
         {
-            Debug.LogError("DragonCollectionUI references missing!", this);
+            Debug.LogError(
+                "DragonCollectionUI: UI references missing!",
+                this
+            );
             return;
         }
 
         collectionManager.OnDragonSelected += HandleDragonSelected;
         goldManager.OnGoldChanged += HandleGoldChanged;
 
+        isInitialized = true;
+
         GenerateCards();
     }
+
+    // =========================================
+    // GENERATE CARDS
+    // =========================================
 
     private void GenerateCards()
     {
@@ -80,21 +111,15 @@ public class DragonCollectionUI : MonoBehaviour
         RefreshCards();
     }
 
+    // =========================================
+    // REFRESH CARDS
+    // =========================================
+
     private void RefreshCards()
     {
-        if (collectionManager == null || goldManager == null)
+        if (collectionManager == null ||
+            goldManager == null)
             return;
-
-        foreach (DragonCardUI card in spawnedCards)
-        {
-            if (card == null || card.Data == null)
-                continue;
-
-            DragonData dragon = card.Data;
-
-            // Data is assigned during the first setup.
-            // Cards are rebuilt below when necessary.
-        }
 
         for (int i = 0; i < spawnedCards.Count; i++)
         {
@@ -103,10 +128,19 @@ public class DragonCollectionUI : MonoBehaviour
             if (card == null)
                 continue;
 
+            if (i >= collectionManager.Dragons.Count)
+                continue;
+
             DragonData dragon = collectionManager.Dragons[i];
 
-            bool unlocked = collectionManager.IsUnlocked(dragon);
-            bool selected = collectionManager.SelectedDragon == dragon;
+            if (dragon == null)
+                continue;
+
+            bool unlocked =
+                collectionManager.IsUnlocked(dragon);
+
+            bool selected =
+                collectionManager.SelectedDragon == dragon;
 
             card.Setup(
                 dragon,
@@ -119,6 +153,10 @@ public class DragonCollectionUI : MonoBehaviour
         }
     }
 
+    // =========================================
+    // DRAGON PRICING
+    // =========================================
+
     private int GetGoldPrice(DragonData dragon)
     {
         foreach (DragonUnlockPrice price in dragonPrices)
@@ -130,14 +168,38 @@ public class DragonCollectionUI : MonoBehaviour
         return Mathf.Max(0, defaultGoldCost);
     }
 
+    // =========================================
+    // SELECT DRAGON
+    // =========================================
+
     private void HandleCardSelected(DragonData dragon)
     {
         if (dragon == null)
             return;
 
+        // Only unlocked dragons can be equipped.
+        if (!collectionManager.IsUnlocked(dragon))
+        {
+            Debug.Log(
+                dragon.dragonName + " is locked. Purchase it first."
+            );
+
+            return;
+        }
+
         if (collectionManager.SelectDragon(dragon.dragonID))
+        {
             RefreshCards();
+
+            Debug.Log(
+                "Selected Dragon: " + dragon.dragonName
+            );
+        }
     }
+
+    // =========================================
+    // PURCHASE DRAGON
+    // =========================================
 
     private void HandlePurchase(DragonData dragon)
     {
@@ -152,27 +214,41 @@ public class DragonCollectionUI : MonoBehaviour
 
         int price = GetGoldPrice(dragon);
 
+        if (price <= 0)
+        {
+            Debug.LogWarning(
+                "Invalid dragon purchase price: " + price
+            );
+            return;
+        }
+
         if (goldManager.TotalGold < price)
         {
             Debug.LogWarning(
-                "Not enough gold! Required: " + price +
+                "Not enough Gold! Required: " + price +
                 ", Available: " + goldManager.TotalGold
             );
 
             return;
         }
 
+        // Deduct Gold.
         if (!goldManager.SpendGold(price))
         {
-            Debug.LogWarning("Dragon purchase failed. Gold was not deducted.");
+            Debug.LogWarning(
+                "Dragon purchase failed. Gold was not deducted."
+            );
+
             return;
         }
 
-        bool unlocked = collectionManager.UnlockDragon(dragon.dragonID);
+        // Unlock dragon.
+        bool unlocked =
+            collectionManager.UnlockDragon(dragon.dragonID);
 
         if (!unlocked)
         {
-            // Refund if unlocking unexpectedly fails.
+            // Refund Gold if unlocking fails.
             goldManager.AddGold(price);
 
             Debug.LogError(
@@ -183,12 +259,17 @@ public class DragonCollectionUI : MonoBehaviour
         }
 
         Debug.Log(
-            dragon.dragonName + " unlocked for " +
-            price + " gold!"
+            dragon.dragonName +
+            " purchased successfully for " +
+            price + " Gold!"
         );
 
         RefreshCards();
     }
+
+    // =========================================
+    // EVENTS
+    // =========================================
 
     private void HandleDragonSelected(DragonData dragon)
     {
@@ -199,6 +280,10 @@ public class DragonCollectionUI : MonoBehaviour
     {
         RefreshCards();
     }
+
+    // =========================================
+    // CLEAR CARDS
+    // =========================================
 
     private void ClearCards()
     {
@@ -211,12 +296,22 @@ public class DragonCollectionUI : MonoBehaviour
         spawnedCards.Clear();
     }
 
+    // =========================================
+    // CLEANUP
+    // =========================================
+
     private void OnDestroy()
     {
         if (collectionManager != null)
-            collectionManager.OnDragonSelected -= HandleDragonSelected;
+        {
+            collectionManager.OnDragonSelected -=
+                HandleDragonSelected;
+        }
 
         if (goldManager != null)
-            goldManager.OnGoldChanged -= HandleGoldChanged;
+        {
+            goldManager.OnGoldChanged -=
+                HandleGoldChanged;
+        }
     }
 }
