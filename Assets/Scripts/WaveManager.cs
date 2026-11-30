@@ -80,6 +80,7 @@ public class WaveManager : MonoBehaviour
     private int currentLevelIndex;
     private int currentWaveIndex = -1;
     private int completedWaveIndex = -1;
+
     public int TotalLevelCount => levels.Count;
 
     private int activeEnemyCount;
@@ -87,6 +88,11 @@ public class WaveManager : MonoBehaviour
     private bool isWaveActive;
     private bool isWaitingForNextWave;
     private bool isSuspendedForMenu;
+
+    // Runtime initialization.
+    private bool isInitialized;
+    private bool gameplayReady;
+    private bool initialWaveStarted;
 
     private int waveIndexToResume = -1;
 
@@ -107,6 +113,28 @@ public class WaveManager : MonoBehaviour
     public event Action<int> OnLevelCompleted;
     public event Action OnAllLevelsCompleted;
 
+    // =========================================
+    // INITIALIZATION
+    // =========================================
+
+    private void OnEnable()
+    {
+        if (GameStateManager.Instance != null)
+        {
+            GameStateManager.Instance.OnGameStateChanged +=
+                HandleGameStateChanged;
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (GameStateManager.Instance != null)
+        {
+            GameStateManager.Instance.OnGameStateChanged -=
+                HandleGameStateChanged;
+        }
+    }
+
     private void Start()
     {
         if (enemySpawner == null)
@@ -123,10 +151,61 @@ public class WaveManager : MonoBehaviour
         }
 
         LoadProgress();
+
         PrewarmConfiguredPrefabs();
 
-        if (startAutomatically)
-            StartNextWave();
+        isInitialized = true;
+
+        Debug.Log("WaveManager initialized. Waiting for gameplay dragon.");
+
+        TryStartInitialWave();
+    }
+
+    private void HandleGameStateChanged(
+        GameStateManager.GameState newState)
+    {
+        if (newState == GameStateManager.GameState.Playing)
+        {
+            TryStartInitialWave();
+        }
+    }
+
+    // Called by DragonPlayerSpawner after the dragon is instantiated.
+    public void SetGameplayReady()
+    {
+        gameplayReady = true;
+
+        Debug.Log("WaveManager: Gameplay dragon is ready.");
+
+        TryStartInitialWave();
+    }
+
+    private void TryStartInitialWave()
+    {
+        if (!isInitialized)
+            return;
+
+        if (!gameplayReady)
+            return;
+
+        if (!startAutomatically)
+            return;
+
+        if (initialWaveStarted)
+            return;
+
+        if (GameStateManager.Instance == null)
+            return;
+
+        if (GameStateManager.Instance.CurrentState !=
+            GameStateManager.GameState.Playing)
+            return;
+
+        initialWaveStarted = true;
+
+        Debug.Log("WaveManager: Starting initial wave.");
+
+        StartNextWave();
     }
 
     // =========================================
@@ -143,9 +222,14 @@ public class WaveManager : MonoBehaviour
 
         for (int i = 0; i < levels.Count; i++)
         {
-            if (levels[i] == null || levels[i].waves.Count == 0)
+            if (levels[i] == null ||
+                levels[i].waves == null ||
+                levels[i].waves.Count == 0)
             {
-                Debug.LogError("Level " + (i + 1) + " has no waves!");
+                Debug.LogError(
+                    "Level " + (i + 1) + " has no waves!"
+                );
+
                 return false;
             }
         }
@@ -211,8 +295,12 @@ public class WaveManager : MonoBehaviour
 
     public void StartNextWave()
     {
-        if (!enabled || isWaveActive ||
-            waveCoroutine != null || isSuspendedForMenu)
+        if (!enabled ||
+            !isInitialized ||
+            !gameplayReady ||
+            isWaveActive ||
+            waveCoroutine != null ||
+            isSuspendedForMenu)
             return;
 
         if (currentWaveIndex >= GetCurrentLevelWaveCount() - 1)
@@ -232,9 +320,9 @@ public class WaveManager : MonoBehaviour
 
         isWaitingForNextWave = false;
 
-        waveCoroutine = StartCoroutine(StartWaveRoutine());
+        initialWaveStarted = true;
 
-        
+        waveCoroutine = StartCoroutine(StartWaveRoutine());
     }
 
     private bool AdvanceToNextLevel()
@@ -242,7 +330,9 @@ public class WaveManager : MonoBehaviour
         if (currentLevelIndex >= levels.Count - 1)
         {
             Debug.Log("All levels completed!");
+
             OnAllLevelsCompleted?.Invoke();
+
             return false;
         }
 
@@ -254,7 +344,9 @@ public class WaveManager : MonoBehaviour
 
         SaveProgress();
 
-        Debug.Log("Starting " + levels[currentLevelIndex].levelName);
+        Debug.Log(
+            "Starting " + levels[currentLevelIndex].levelName
+        );
 
         return true;
     }
@@ -280,6 +372,7 @@ public class WaveManager : MonoBehaviour
         currentWaveIndex++;
 
         LevelData currentLevel = levels[currentLevelIndex];
+
         WaveData currentWave = currentLevel.waves[currentWaveIndex];
 
         isWaveActive = true;
@@ -293,13 +386,19 @@ public class WaveManager : MonoBehaviour
 
         OnWaveStarted?.Invoke(CurrentWaveNumber);
 
-        // Spawn individual enemies.
+        // =====================================
+        // SPAWN INDIVIDUAL ENEMIES
+        // =====================================
+
         foreach (EnemySpawnEntry entry in currentWave.enemies)
         {
             if (entry.enemyPrefab == null)
             {
-                Debug.LogWarning("An enemy prefab is missing in Wave " +
-                                 CurrentWaveNumber);
+                Debug.LogWarning(
+                    "An enemy prefab is missing in Wave " +
+                    CurrentWaveNumber
+                );
+
                 continue;
             }
 
@@ -328,13 +427,19 @@ public class WaveManager : MonoBehaviour
             }
         }
 
-        // Spawn formations.
+        // =====================================
+        // SPAWN FORMATIONS
+        // =====================================
+
         foreach (FormationSpawnEntry entry in currentWave.formations)
         {
             if (entry.enemyPrefab == null)
             {
-                Debug.LogWarning("A formation prefab is missing in Wave " +
-                                 CurrentWaveNumber);
+                Debug.LogWarning(
+                    "A formation prefab is missing in Wave " +
+                    CurrentWaveNumber
+                );
+
                 continue;
             }
 
@@ -364,7 +469,10 @@ public class WaveManager : MonoBehaviour
             }
         }
 
-        // Spawn boss if assigned.
+        // =====================================
+        // SPAWN BOSS
+        // =====================================
+
         if (currentWave.bossPrefab != null)
         {
             bool bossSpawned = enemySpawner.SpawnWaveBoss(
@@ -378,8 +486,10 @@ public class WaveManager : MonoBehaviour
             if (!bossSpawned)
             {
                 Debug.LogError("Boss wave could not start!");
+
                 isWaveActive = false;
                 waveCoroutine = null;
+
                 yield break;
             }
         }
@@ -389,7 +499,10 @@ public class WaveManager : MonoBehaviour
             activeEnemyCount
         );
 
-        // Wait until every registered enemy and boss is defeated.
+        // =====================================
+        // WAIT FOR ALL ENEMIES
+        // =====================================
+
         while (activeEnemyCount > 0)
         {
             if (isSuspendedForMenu)
@@ -400,6 +513,10 @@ public class WaveManager : MonoBehaviour
 
             yield return null;
         }
+
+        // =====================================
+        // WAVE COMPLETED
+        // =====================================
 
         isWaveActive = false;
         isWaitingForNextWave = true;
@@ -418,13 +535,13 @@ public class WaveManager : MonoBehaviour
             currentLevelIndex == levels.Count - 1)
         {
             Debug.Log("Congratulations! All levels completed!");
+
             OnAllLevelsCompleted?.Invoke();
         }
 
         waveCoroutine = null;
 
-        // Important: Do not automatically start another wave.
-        // The player must press the Next button.
+        // Player must press Next to start another wave.
     }
 
     // =========================================
@@ -440,9 +557,10 @@ public class WaveManager : MonoBehaviour
 
     public void UnregisterEnemy()
     {
-        activeEnemyCount = Mathf.Max(0, activeEnemyCount - 1);
-
-        Debug.Log("Active Enemies: " + activeEnemyCount);
+        activeEnemyCount = Mathf.Max(
+            0,
+            activeEnemyCount - 1
+        );
     }
 
     // =========================================
@@ -476,6 +594,15 @@ public class WaveManager : MonoBehaviour
         if (!isSuspendedForMenu)
             return;
 
+        if (!gameplayReady)
+        {
+            Debug.LogError(
+                "Cannot resume waves: gameplay dragon is not ready!"
+            );
+
+            return;
+        }
+
         if (isWaveActive == false &&
             waveIndexToResume >= 0 &&
             waveIndexToResume <= GetCurrentLevelWaveCount())
@@ -501,9 +628,16 @@ public class WaveManager : MonoBehaviour
         }
     }
 
+    // =========================================
+    // RESTART CURRENT WAVE
+    // =========================================
+
     public void RestartCurrentWave()
     {
         if (GetCurrentLevelWaveCount() == 0)
+            return;
+
+        if (!gameplayReady)
             return;
 
         if (waveCoroutine != null)
@@ -512,7 +646,11 @@ public class WaveManager : MonoBehaviour
             waveCoroutine = null;
         }
 
-        currentWaveIndex = Mathf.Max(-1, currentWaveIndex - 1);
+        currentWaveIndex = Mathf.Max(
+            -1,
+            currentWaveIndex - 1
+        );
+
         completedWaveIndex = Mathf.Min(
             completedWaveIndex,
             currentWaveIndex
@@ -588,6 +726,7 @@ public class WaveManager : MonoBehaviour
     {
         PlayerPrefs.DeleteKey(saveKey + "_Level");
         PlayerPrefs.DeleteKey(saveKey + "_CompletedWave");
+
         PlayerPrefs.Save();
 
         currentLevelIndex = 0;
@@ -599,8 +738,14 @@ public class WaveManager : MonoBehaviour
         isWaitingForNextWave = false;
         isSuspendedForMenu = false;
 
+        initialWaveStarted = false;
+
         Debug.Log("Saved wave progress reset.");
     }
+
+    // =========================================
+    // START FROM BEGINNING
+    // =========================================
 
     public void StartFromBeginning()
     {
@@ -615,27 +760,41 @@ public class WaveManager : MonoBehaviour
         StartNextWave();
     }
 
-public void RestartAfterDefeat()
-{
-    if (waveCoroutine != null)
+    // =========================================
+    // RESTART AFTER DEFEAT
+    // =========================================
+
+    public void RestartAfterDefeat()
     {
-        StopCoroutine(waveCoroutine);
-        waveCoroutine = null;
+        if (waveCoroutine != null)
+        {
+            StopCoroutine(waveCoroutine);
+            waveCoroutine = null;
+        }
+
+        if (!gameplayReady)
+        {
+            Debug.LogError(
+                "Cannot restart wave: gameplay dragon is not ready!"
+            );
+
+            return;
+        }
+
+        isWaveActive = false;
+        isWaitingForNextWave = false;
+        isSuspendedForMenu = false;
+
+        activeEnemyCount = 0;
+
+        // Keep the current wave selected.
+        currentWaveIndex = Mathf.Max(
+            -1,
+            currentWaveIndex - 1
+        );
+
+        StartNextWave();
+
+        Debug.Log("Restarting the current wave after Defeat.");
     }
-
-    isWaveActive = false;
-    isWaitingForNextWave = false;
-    isSuspendedForMenu = false;
-
-    activeEnemyCount = 0;
-
-    // Keep the current wave selected.
-    // StartNextWave increments the index when the routine begins.
-    currentWaveIndex = Mathf.Max(-1, currentWaveIndex - 1);
-
-    StartNextWave();
-
-    Debug.Log("Restarting the current wave after Defeat.");
-}
-
 }

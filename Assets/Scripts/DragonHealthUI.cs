@@ -5,34 +5,61 @@ using UnityEngine.UI;
 public class DragonHealthUI : MonoBehaviour
 {
     [Header("References")]
-    [SerializeField] private Health playerHealth;
     [SerializeField] private Slider healthSlider;
 
-    private void OnEnable()
+    private Health playerHealth;
+    private bool isSubscribed;
+
+    public void Initialize(Health health)
     {
-        if (playerHealth == null || healthSlider == null)
+        if (health == null)
         {
-            Debug.LogError("DragonHealthUI: Missing references!", this);
+            Debug.LogError("DragonHealthUI: Health reference is missing!");
             return;
         }
 
-        playerHealth.OnHealthChanged += UpdateHealthBar;
+        if (healthSlider == null)
+        {
+            Debug.LogError("DragonHealthUI: Health Slider is not assigned!");
+            return;
+        }
 
-        // Initialize the slider with current dragon health.
+        Unsubscribe();
+
+        playerHealth = health;
+
+        playerHealth.OnHealthChanged += UpdateHealthBar;
+        isSubscribed = true;
+
         healthSlider.minValue = 0f;
         healthSlider.maxValue = playerHealth.MaxHealth;
 
         healthSlider.SetValueWithoutNotify(
             playerHealth.CurrentHealth
         );
+
+        Debug.Log("DragonHealthUI connected to gameplay dragon.");
     }
 
     private void OnDisable()
     {
-        if (playerHealth != null)
+        Unsubscribe();
+    }
+
+    private void OnDestroy()
+    {
+        Unsubscribe();
+    }
+
+    private void Unsubscribe()
+    {
+        if (isSubscribed && playerHealth != null)
         {
             playerHealth.OnHealthChanged -= UpdateHealthBar;
         }
+
+        isSubscribed = false;
+        playerHealth = null;
     }
 
     private void UpdateHealthBar(
@@ -40,6 +67,9 @@ public class DragonHealthUI : MonoBehaviour
         float previousHealth,
         float currentHealth)
     {
+        if (healthSlider == null)
+            return;
+
         healthSlider.SetValueWithoutNotify(currentHealth);
     }
 }

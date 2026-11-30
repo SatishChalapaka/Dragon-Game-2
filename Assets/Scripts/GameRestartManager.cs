@@ -17,6 +17,38 @@ public class GameRestartManager : MonoBehaviour
     private bool isRestarting;
     private bool restartAfterDefeat;
 
+    // =========================================
+    // RUNTIME DRAGON REFERENCES
+    // =========================================
+
+    public void SetDragonReferences(
+        DragonMovement movement,
+        DragonRotation rotation,
+        Health health,
+        PlayerDeathHandler deathHandler)
+    {
+        dragonMovement = movement;
+        dragonRotation = rotation;
+        dragonHealth = health;
+        playerDeathHandler = deathHandler;
+
+        Debug.Log("GameRestartManager: Dragon references assigned.");
+    }
+
+    public void ClearDragonReferences()
+    {
+        dragonMovement = null;
+        dragonRotation = null;
+        dragonHealth = null;
+        playerDeathHandler = null;
+
+        Debug.Log("GameRestartManager: Dragon references cleared.");
+    }
+
+    // =========================================
+    // MAIN MENU
+    // =========================================
+
     public void PrepareForMainMenu()
     {
         if (waveManager != null)
@@ -51,6 +83,10 @@ public class GameRestartManager : MonoBehaviour
             waveManager.ResumeAfterMainMenu();
     }
 
+    // =========================================
+    // RETRY
+    // =========================================
+
     public void RestartGame()
     {
         if (isRestarting)
@@ -62,26 +98,48 @@ public class GameRestartManager : MonoBehaviour
             return;
         }
 
+        if (dragonHealth == null ||
+            dragonMovement == null ||
+            dragonRotation == null ||
+            playerDeathHandler == null)
+        {
+            Debug.LogError(
+                "GameRestartManager: Runtime dragon references are missing!"
+            );
+
+            return;
+        }
+
         isRestarting = true;
 
+        // Stop the old wave coroutine and clear enemies.
         if (waveManager != null)
             waveManager.PrepareForMainMenu();
 
         ClearTransientGameplayObjects();
 
+        // Restore the same dragon.
         ResetDragon();
 
+        restartAfterDefeat = false;
+
+        // Resume gameplay time.
         GameStateManager.Instance.SetState(
             GameStateManager.GameState.Playing
         );
 
+        // Restart the same wave.
         if (waveManager != null)
             waveManager.RestartAfterDefeat();
 
-        Debug.Log("Current wave restarted.");
+        Debug.Log("Current wave restarted after Retry.");
 
         isRestarting = false;
     }
+
+    // =========================================
+    // RESET DRAGON
+    // =========================================
 
     private void ResetDragon()
     {
@@ -97,6 +155,10 @@ public class GameRestartManager : MonoBehaviour
         if (dragonHealth != null)
             dragonHealth.ResetHealth();
     }
+
+    // =========================================
+    // CLEAR GAMEPLAY OBJECTS
+    // =========================================
 
     private void ClearTransientGameplayObjects()
     {

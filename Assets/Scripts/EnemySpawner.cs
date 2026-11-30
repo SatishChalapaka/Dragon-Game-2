@@ -29,9 +29,9 @@ public class EnemySpawner : MonoBehaviour
 
     [Header("Spawn Settings")]
     [SerializeField] private float fixedSpawnZ = 20f;
+
     [SerializeField]
-    private Vector2 spawnXRange =
-        new Vector2(-4f, 4f);
+    private Vector2 spawnXRange = new Vector2(-4f, 4f);
 
     [Header("Pool Settings")]
     [SerializeField] private int initialPoolSize = 10;
@@ -43,35 +43,110 @@ public class EnemySpawner : MonoBehaviour
     private readonly List<Transform> activeFormations =
         new List<Transform>();
 
-    private void Start()
-    {
-        if (dragon == null || poolManager == null)
-        {
-            Debug.LogError(
-                "Dragon or ObjectPoolManager is missing!"
-            );
+    public Transform Dragon => dragon;
+    public bool IsInitialized => poolManager != null &&
+                                 spawnDirector != null;
 
-            enabled = false;
-            return;
-        }
+    private void Awake()
+    {
+        if (poolManager == null)
+            poolManager = ObjectPoolManager.Instance;
 
         if (spawnDirector == null)
             spawnDirector = GetComponent<EnemySpawnDirector>();
+    }
 
-        if (spawnDirector == null)
+    private void Start()
+    {
+        if (poolManager == null)
         {
             Debug.LogError(
-                "EnemySpawnDirector is missing!"
+                "EnemySpawner: ObjectPoolManager is missing!",
+                this
             );
 
             enabled = false;
             return;
         }
+
+        if (spawnDirector == null)
+        {
+            Debug.LogError(
+                "EnemySpawner: EnemySpawnDirector is missing!",
+                this
+            );
+
+            enabled = false;
+            return;
+        }
+
+        // The gameplay dragon is assigned later.
+        // Do not disable EnemySpawner just because it is not spawned yet.
 
         PrewarmPrefabs(enemyPrefabs);
         PrewarmPrefabs(formationEnemyPrefabs);
         PrewarmPrefabs(rewardPrefabs, initialRewardPoolSize);
+
+        Debug.Log("EnemySpawner initialized. Waiting for gameplay dragon.");
     }
+
+    // =========================================
+    // RUNTIME DRAGON INITIALIZATION
+    // =========================================
+
+    public void SetDragon(Transform dragonTransform)
+    {
+        if (dragonTransform == null)
+        {
+            Debug.LogError(
+                "EnemySpawner: Cannot assign a null dragon!",
+                this
+            );
+
+            return;
+        }
+
+        dragon = dragonTransform;
+
+        Debug.Log(
+            "EnemySpawner: Gameplay dragon assigned: " +
+            dragon.name
+        );
+    }
+
+    public void ClearDragon()
+    {
+        dragon = null;
+
+        Debug.Log("EnemySpawner: Gameplay dragon reference cleared.");
+    }
+
+    private bool CanSpawnEnemies()
+    {
+        if (dragon == null)
+        {
+            Debug.LogError(
+                "EnemySpawner: Gameplay dragon has not been assigned!"
+            );
+
+            return false;
+        }
+
+        if (poolManager == null || spawnDirector == null)
+        {
+            Debug.LogError(
+                "EnemySpawner: Required references are missing!"
+            );
+
+            return false;
+        }
+
+        return true;
+    }
+
+    // =========================================
+    // UPDATE
+    // =========================================
 
     private void Update()
     {
@@ -143,6 +218,9 @@ public class EnemySpawner : MonoBehaviour
         float speedMultiplier,
         float attackMultiplier)
     {
+        if (!CanSpawnEnemies())
+            return false;
+
         if (bossPrefab == null)
         {
             Debug.LogError("Boss Prefab is not assigned!");
@@ -150,10 +228,10 @@ public class EnemySpawner : MonoBehaviour
         }
 
         Vector3 spawnPosition = new Vector3(
-    0f,
-    dragon.position.y,
-    20f
-);
+            0f,
+            dragon.position.y,
+            fixedSpawnZ
+        );
 
         GameObject boss = poolManager.Get(
             bossPrefab,
@@ -248,7 +326,7 @@ public class EnemySpawner : MonoBehaviour
         List<GameObject> prefabs,
         int poolSize)
     {
-        if (prefabs == null)
+        if (prefabs == null || poolManager == null)
             return;
 
         foreach (GameObject prefab in prefabs)
@@ -298,6 +376,11 @@ public class EnemySpawner : MonoBehaviour
 
     private bool TryFindSpawnPosition(out Vector3 spawnPosition)
     {
+        spawnPosition = Vector3.zero;
+
+        if (!CanSpawnEnemies())
+            return false;
+
         return spawnDirector.TryGetSpawnPosition(
             spawnXRange,
             dragon.position.y,
@@ -317,7 +400,7 @@ public class EnemySpawner : MonoBehaviour
         float speedMultiplier,
         float attackMultiplier)
     {
-        if (prefab == null)
+        if (prefab == null || !CanSpawnEnemies())
             return;
 
         if (!TryFindSpawnPosition(out Vector3 spawnPosition))
@@ -368,6 +451,9 @@ public class EnemySpawner : MonoBehaviour
         float attackMultiplier,
         int enemiesPerFormation)
     {
+        if (!CanSpawnEnemies())
+            return;
+
         if (prefab == null ||
             formationOffsets == null ||
             formationOffsets.Length == 0)

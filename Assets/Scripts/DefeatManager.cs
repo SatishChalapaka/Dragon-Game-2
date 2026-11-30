@@ -9,7 +9,6 @@ public class DefeatManager : MonoBehaviour
     [SerializeField] private GameRestartManager gameRestartManager;
 
     private bool hasShownDefeat;
-
     private GameStateManager gameStateManager;
 
     private void Awake()
@@ -22,11 +21,34 @@ public class DefeatManager : MonoBehaviour
 
     private void OnEnable()
     {
+        SubscribeToDeathHandler();
+    }
+
+    private void OnDisable()
+    {
+        UnsubscribeFromDeathHandler();
+    }
+
+    public void SetPlayerDeathHandler(PlayerDeathHandler handler)
+    {
+        UnsubscribeFromDeathHandler();
+
+        playerDeathHandler = handler;
+
+        SubscribeToDeathHandler();
+
+        hasShownDefeat = false;
+
+        Debug.Log("DefeatManager: Runtime player death handler assigned.");
+    }
+
+    private void SubscribeToDeathHandler()
+    {
         if (playerDeathHandler != null)
             playerDeathHandler.PlayerDied += ShowDefeat;
     }
 
-    private void OnDisable()
+    private void UnsubscribeFromDeathHandler()
     {
         if (playerDeathHandler != null)
             playerDeathHandler.PlayerDied -= ShowDefeat;
@@ -43,7 +65,10 @@ public class DefeatManager : MonoBehaviour
             gameStateManager = GameStateManager.Instance;
 
         if (gameStateManager == null)
+        {
+            Debug.LogError("DefeatManager: GameStateManager missing!");
             return;
+        }
 
         gameStateManager.SetState(
             GameStateManager.GameState.GameOver
@@ -58,7 +83,10 @@ public class DefeatManager : MonoBehaviour
     public void Retry()
     {
         if (gameRestartManager == null)
+        {
+            Debug.LogError("DefeatManager: GameRestartManager missing!");
             return;
+        }
 
         if (defeatPanel != null)
             defeatPanel.SetActive(false);
@@ -82,7 +110,6 @@ public class DefeatManager : MonoBehaviour
 
         hasShownDefeat = false;
 
-        // Remember that Play should restart after Defeat.
         gameRestartManager.MarkRestartAfterDefeat();
 
         gameStateManager.SetState(

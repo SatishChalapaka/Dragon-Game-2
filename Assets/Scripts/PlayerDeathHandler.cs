@@ -11,7 +11,8 @@ public class PlayerDeathHandler : MonoBehaviour
     [SerializeField] private ObjectPoolManager poolManager;
 
     [Header("Death Effect Timing")]
-    [SerializeField, Min(0f)] private float defeatPanelDelay = 2f;
+    [SerializeField, Min(0f)]
+    private float defeatPanelDelay = 2f;
 
     [Header("Disable On Death")]
     [SerializeField] private MonoBehaviour[] disableOnDeath;
@@ -35,6 +36,9 @@ public class PlayerDeathHandler : MonoBehaviour
     private void OnEnable()
     {
         hasHandledDeath = false;
+
+        if (health == null)
+            health = GetComponent<Health>();
 
         if (health != null)
             health.OnDied += HandlePlayerDeath;
@@ -60,7 +64,6 @@ public class PlayerDeathHandler : MonoBehaviour
         hasHandledDeath = true;
 
         PlayDeathEffect();
-
         DisablePlayerControls();
         DisablePlayerColliders();
         HidePlayerVisuals();
@@ -74,7 +77,7 @@ public class PlayerDeathHandler : MonoBehaviour
     {
         if (deathEffectPrefab == null)
         {
-            Debug.LogError("Death effect prefab is missing!");
+            Debug.LogWarning("Death effect prefab is missing!");
             return;
         }
 
@@ -130,9 +133,9 @@ public class PlayerDeathHandler : MonoBehaviour
     {
         yield return new WaitForSeconds(defeatPanelDelay);
 
-        PlayerDied?.Invoke();
-
         deathRoutine = null;
+
+        PlayerDied?.Invoke();
     }
 
     public void ResetDeathState()

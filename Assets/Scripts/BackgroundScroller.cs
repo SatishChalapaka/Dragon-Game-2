@@ -21,6 +21,40 @@ public class BackgroundScroller : MonoBehaviour
     [SerializeField] private List<BackgroundLayer> layers =
         new List<BackgroundLayer>();
 
+    // =========================================
+    // RUNTIME DRAGON ASSIGNMENT
+    // =========================================
+
+    public void SetDragon(Transform dragonTransform)
+    {
+        if (dragonTransform == null)
+        {
+            Debug.LogError(
+                "BackgroundScroller: Cannot assign null dragon!",
+                this
+            );
+
+            return;
+        }
+
+        dragon = dragonTransform;
+
+        Debug.Log(
+            "BackgroundScroller: Dragon assigned: " + dragon.name
+        );
+    }
+
+    public void ClearDragon()
+    {
+        dragon = null;
+
+        Debug.Log("BackgroundScroller: Dragon reference cleared.");
+    }
+
+    // =========================================
+    // UPDATE
+    // =========================================
+
     private void Update()
     {
         if (dragon == null)
@@ -32,6 +66,10 @@ public class BackgroundScroller : MonoBehaviour
         }
     }
 
+    // =========================================
+    // SCROLL BACKGROUND
+    // =========================================
+
     private void ScrollLayer(BackgroundLayer layer)
     {
         if (layer.segments == null ||
@@ -39,43 +77,47 @@ public class BackgroundScroller : MonoBehaviour
             layer.segmentLength <= 0f)
             return;
 
-        float movement = layer.moveSpeed * Time.deltaTime;
+        float movement =
+            layer.moveSpeed * Time.deltaTime;
 
-        // Move every terrain segment.
-        foreach (Transform segment in layer.segments)
-        {
-            if (segment != null)
-            {
-                segment.position += Vector3.back * movement;
-            }
-        }
-
-        // Find the segment furthest ahead.
-        float furthestZ = float.MinValue;
-
-        foreach (Transform segment in layer.segments)
-        {
-            if (segment != null)
-            {
-                furthestZ = Mathf.Max(
-                    furthestZ,
-                    segment.position.z
-                );
-            }
-        }
-
-        // Reposition segments that have passed behind the dragon.
+        // Move all segments towards negative Z.
         foreach (Transform segment in layer.segments)
         {
             if (segment == null)
                 continue;
 
-            if (segment.position.z <=
-                this.transform.position.z - layer.segmentLength)
+            segment.position += Vector3.back * movement;
+        }
+
+        // Find the furthest segment ahead.
+        float furthestZ = float.MinValue;
+
+        foreach (Transform segment in layer.segments)
+        {
+            if (segment == null)
+                continue;
+
+            furthestZ = Mathf.Max(
+                furthestZ,
+                segment.position.z
+            );
+        }
+
+        // Recycle segments behind the dragon.
+        float recycleThreshold =
+            dragon.position.z - layer.segmentLength;
+
+        foreach (Transform segment in layer.segments)
+        {
+            if (segment == null)
+                continue;
+
+            if (segment.position.z <= recycleThreshold)
             {
                 Vector3 position = segment.position;
 
                 furthestZ += layer.segmentLength;
+
                 position.z = furthestZ;
 
                 segment.position = position;
