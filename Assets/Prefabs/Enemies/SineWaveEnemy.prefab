@@ -281,7 +281,7 @@ MonoBehaviour:
   scatterRadius: 0.8
   healthPrefab: {fileID: 4249306136516204543, guid: 07638be6ae640af4e87949c1f3c7db68,
     type: 3}
-  healthDropChance: 0.15
+  healthDropChance: 0.1
   healthRestoreAmount: 25
 --- !u!114 &-6255820860492713101
 MonoBehaviour:

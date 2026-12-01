@@ -6,6 +6,10 @@ using UnityEngine;
 [RequireComponent(typeof(Health))]
 public class PlayerDeathHandler : MonoBehaviour
 {
+    [Header("Hit Effect")]
+    [SerializeField] private GameObject hitEffectPrefab;
+    [SerializeField] private Vector3 hitEffectOffset = Vector3.zero;
+
     [Header("Death Effect")]
     [SerializeField] private GameObject deathEffectPrefab;
     [SerializeField] private ObjectPoolManager poolManager;
@@ -41,19 +45,59 @@ public class PlayerDeathHandler : MonoBehaviour
             health = GetComponent<Health>();
 
         if (health != null)
+        {
+            health.OnDamaged += HandlePlayerDamaged;
             health.OnDied += HandlePlayerDeath;
+        }
     }
 
     private void OnDisable()
     {
         if (health != null)
+        {
+            health.OnDamaged -= HandlePlayerDamaged;
             health.OnDied -= HandlePlayerDeath;
+        }
 
         if (deathRoutine != null)
         {
             StopCoroutine(deathRoutine);
             deathRoutine = null;
         }
+    }
+
+    private void HandlePlayerDamaged(Health damagedHealth, float damage)
+    {
+        if (hasHandledDeath)
+            return;
+
+        PlayHitEffect();
+    }
+
+    private void PlayHitEffect()
+    {
+        if (hitEffectPrefab == null)
+            return;
+
+        if (poolManager == null)
+            poolManager = ObjectPoolManager.Instance;
+
+        if (poolManager == null)
+        {
+            Debug.LogError("ObjectPoolManager not found!");
+            return;
+        }
+
+        Vector3 effectPosition = transform.position + hitEffectOffset;
+
+        GameObject effect = poolManager.Get(
+            hitEffectPrefab,
+            effectPosition,
+            Quaternion.identity
+        );
+
+        if (effect != null)
+            Debug.Log("Player hit effect spawned!");
     }
 
     private void HandlePlayerDeath(Health deadHealth)

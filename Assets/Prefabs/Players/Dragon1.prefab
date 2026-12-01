@@ -414,7 +414,7 @@ MonoBehaviour:
   - {fileID: 954714930549141561}
   projectilePrefab: {fileID: 178849885468211923, guid: 3e3ea6e1794d8ed428383b9318b3aad7,
     type: 3}
-  shootingPattern: 3
+  shootingPattern: 0
   fireRate: 10
   fanProjectileCount: 3
   fanSpreadAngle: 15
@@ -458,6 +458,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a5d656a576ff5344091c415eef53c52d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  hitEffectPrefab: {fileID: 9002224779446851267, guid: ee6a36e86c2c9874c98b4306db9fe6c8,
+    type: 3}
+  hitEffectOffset: {x: 0, y: 0, z: 1.5}
   deathEffectPrefab: {fileID: 9002224779446851267, guid: ee6a36e86c2c9874c98b4306db9fe6c8,
     type: 3}
   poolManager: {fileID: 0}

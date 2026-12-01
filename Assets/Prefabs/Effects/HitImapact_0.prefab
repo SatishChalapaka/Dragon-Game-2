@@ -12,6 +12,8 @@ GameObject:
   - component: {fileID: 394574457145223769}
   - component: {fileID: 7771165461990075288}
   - component: {fileID: 4574013046854605493}
+  - component: {fileID: -6305881503018249282}
+  - component: {fileID: 8485179572051189698}
   m_Layer: 0
   m_Name: HitImapact_0
   m_TagString: Untagged
@@ -5047,6 +5049,30 @@ MonoBehaviour:
     perlinColor: 0
     perlinColorSpeed: 1
   fadeOutReference: {fileID: 394574457145223769}
+--- !u!114 &-6305881503018249282
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7112295962269374217}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: beed4d1870407f443a2bf0c542ad494e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &8485179572051189698
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7112295962269374217}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c5abab35d4e6ac648badec5567482fc2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &7601352299402339384
 GameObject:
   m_ObjectHideFlags: 0
@@ -5075,7 +5101,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 2365239484060855064}

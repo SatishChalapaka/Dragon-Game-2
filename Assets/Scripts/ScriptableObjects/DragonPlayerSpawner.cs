@@ -15,6 +15,7 @@ public class DragonPlayerSpawner : MonoBehaviour
 
     [Header("UI References")]
     [SerializeField] private DragonHealthUI dragonHealthUI;
+    [SerializeField] private HealthImpactPanel healthImpactPanel;
 
     [Header("Environment References")]
     [SerializeField] private BackgroundScroller backgroundScroller;
@@ -193,6 +194,20 @@ public class DragonPlayerSpawner : MonoBehaviour
         {
             Debug.LogError(
                 "DragonPlayerSpawner: DragonHealthUI is not assigned!"
+            );
+        }
+
+        // Connect the health impact panel.
+        if (healthImpactPanel != null)
+        {
+            healthImpactPanel.SetPlayerHealth(health);
+
+            Debug.Log("Dragon HealthImpactPanel connected successfully.");
+        }
+        else
+        {
+            Debug.LogError(
+                "DragonPlayerSpawner: HealthImpactPanel is not assigned!"
             );
         }
 

@@ -14,6 +14,8 @@ public class Health : MonoBehaviour, IDamageable
     public bool IsDead { get; private set; }
 
     public event Action<Health, float, float> OnHealthChanged;
+    public event Action<Health, float> OnDamaged;
+    public event Action<Health, float> OnHealed;
     public event Action<Health> OnDied;
 
     private void Awake()
@@ -39,9 +41,11 @@ public class Health : MonoBehaviour, IDamageable
             return;
 
         float previousHealth = CurrentHealth;
+
         CurrentHealth = Mathf.Max(0f, CurrentHealth - damage);
 
         OnHealthChanged?.Invoke(this, previousHealth, CurrentHealth);
+        OnDamaged?.Invoke(this, damage);
 
         if (CurrentHealth <= 0f)
             Die();
@@ -55,9 +59,16 @@ public class Health : MonoBehaviour, IDamageable
             return;
 
         float previousHealth = CurrentHealth;
+
         CurrentHealth = Mathf.Min(maxHealth, CurrentHealth + amount);
 
+        float actualHealing = CurrentHealth - previousHealth;
+
+        if (actualHealing <= 0f)
+            return;
+
         OnHealthChanged?.Invoke(this, previousHealth, CurrentHealth);
+        OnHealed?.Invoke(this, actualHealing);
     }
 
     public void ResetHealth()
@@ -71,18 +82,19 @@ public class Health : MonoBehaviour, IDamageable
     }
 
     private void Die()
-{
-    if (IsDead) return;
+    {
+        if (IsDead)
+            return;
 
-    IsDead = true;
+        IsDead = true;
 
-    Debug.Log("HEALTH: Die() called!");
+        Debug.Log("HEALTH: Die() called!");
 
-    if (OnDied == null)
-        Debug.LogError("HEALTH: Nobody subscribed to OnDied!");
-    else
-        Debug.Log("HEALTH: OnDied subscribers found!");
+        if (OnDied == null)
+            Debug.LogError("HEALTH: Nobody subscribed to OnDied!");
+        else
+            Debug.Log("HEALTH: OnDied subscribers found!");
 
-    OnDied?.Invoke(this);
-}
+        OnDied?.Invoke(this);
+    }
 }
