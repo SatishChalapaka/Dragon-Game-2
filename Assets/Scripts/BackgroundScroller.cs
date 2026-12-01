@@ -15,126 +15,89 @@ public class BackgroundScroller : MonoBehaviour
         public float moveSpeed = 8f;
 
         [Header("Chunk Settings")]
-        public float segmentLength = 32f;
+        public float chunkSpacing = 48f;
 
         [Header("Recycling")]
-        public float recycleDistanceBehindDragon = 15f;
-        public float gapBetweenChunks = 0f;
+        public float recycleZPosition = -48f;
     }
-
-    [Header("References")]
-    [SerializeField] private Transform dragon;
 
     [Header("Background Layers")]
     [SerializeField]
     private List<BackgroundLayer> layers =
         new List<BackgroundLayer>();
 
-    // =========================================
-    // DRAGON ASSIGNMENT
-    // =========================================
+    // Compatibility with DragonPlayerSpawner.
+    // Background movement does not depend on dragon position.
 
     public void SetDragon(Transform dragonTransform)
     {
-        if (dragonTransform == null)
-        {
-            Debug.LogError(
-                "BackgroundScroller: Cannot assign null dragon!",
-                this
-            );
-            return;
-        }
-
-        dragon = dragonTransform;
-
-        Debug.Log("BackgroundScroller: Dragon assigned.");
+        // Intentionally unused.
     }
 
     public void ClearDragon()
     {
-        dragon = null;
+        // Intentionally unused.
     }
-
-    // =========================================
-    // UPDATE
-    // =========================================
 
     private void Update()
     {
-        if (dragon == null)
-            return;
+        float deltaTime = Time.deltaTime;
 
         foreach (BackgroundLayer layer in layers)
         {
-            ScrollLayer(layer);
+            ScrollLayer(layer, deltaTime);
         }
     }
 
-    // =========================================
-    // SCROLL LAYER
-    // =========================================
-
-    private void ScrollLayer(BackgroundLayer layer)
+    private void ScrollLayer(
+        BackgroundLayer layer,
+        float deltaTime)
     {
         if (layer.segments == null ||
             layer.segments.Length < 2 ||
-            layer.segmentLength <= 0f)
+            layer.chunkSpacing <= 0f)
             return;
 
-        float movement =
-            layer.moveSpeed * Time.deltaTime;
-
-        // Move all chunks towards negative Z.
+        // Move every chunk backwards.
         foreach (Transform segment in layer.segments)
         {
             if (segment == null)
                 continue;
 
-            segment.position += Vector3.back * movement;
+            segment.position +=
+                Vector3.back * layer.moveSpeed * deltaTime;
         }
 
-        float recycleThreshold =
-            dragon.position.z -
-            layer.recycleDistanceBehindDragon;
+        // Find the furthest chunk's pivot position.
+        float furthestZ = float.MinValue;
 
-        // Recycle chunks that passed behind the dragon.
+        foreach (Transform segment in layer.segments)
+        {
+            if (segment != null)
+            {
+                furthestZ = Mathf.Max(
+                    furthestZ,
+                    segment.position.z
+                );
+            }
+        }
+
+        // Recycle chunks that pass the fixed Z threshold.
         foreach (Transform segment in layer.segments)
         {
             if (segment == null)
                 continue;
 
-            float chunkBackZ =
-                segment.position.z - layer.segmentLength * 0.5f;
-
-            if (chunkBackZ > recycleThreshold)
+            if (segment.position.z > layer.recycleZPosition)
                 continue;
 
-            // Find the furthest chunk in front.
-            float furthestFrontZ = float.MinValue;
+            // Move the chunk after the furthest chunk.
+            furthestZ += layer.chunkSpacing;
 
-            foreach (Transform other in layer.segments)
-            {
-                if (other == null || other == segment)
-                    continue;
+            Vector3 position = segment.position;
+            position.z = furthestZ;
 
-                float otherFrontZ =
-                    other.position.z + layer.segmentLength * 0.5f;
-
-                furthestFrontZ = Mathf.Max(
-                    furthestFrontZ,
-                    otherFrontZ
-                );
-            }
-
-            // Move the recycled chunk to the front.
-            Vector3 newPosition = segment.position;
-
-            newPosition.z =
-                furthestFrontZ +
-                layer.segmentLength * 0.5f +
-                layer.gapBetweenChunks;
-
-            segment.position = newPosition;
+            segment.position = position;
         }
     }
 }
