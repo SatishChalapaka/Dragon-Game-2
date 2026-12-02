@@ -25,10 +25,10 @@ Material:
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords:
-  - _CLOUD_SHADOWS_OFF
   - _HEIGHT_GRADIENT_ON
   m_InvalidKeywords:
   - _ENABLECLOUDSHADOWS_ON
+  - _RECEIVESHADOWS_ON
   - _USEADDITIONALLIGHTS_ON
   - _USESCENEMAINLIGHT_ON
   m_LightmapFlags: 4
@@ -148,8 +148,8 @@ Material:
     - _CliffScale: 0.01
     - _CliffSlopeSoftness: 0.037
     - _CliffSlopeThreshold: 0.033
-    - _CloudCoverage: 0.252
-    - _CloudShadowStrength: 0.588
+    - _CloudCoverage: 0.47
+    - _CloudShadowStrength: 0.509
     - _CloudSoftness: 0.225
     - _CoordSpace: 1
     - _Cull: 2
@@ -162,7 +162,7 @@ Material:
     - _DstBlendAlpha: 0
     - _EnableAntiTiling: 0
     - _EnableCliffLayer: 1
-    - _EnableCloudShadows: 0
+    - _EnableCloudShadows: 1
     - _EnableHeightGradient: 1
     - _EnableHillLayer: 1
     - _EnableLayer4: 0
@@ -202,7 +202,7 @@ Material:
     - _OcclusionStrength: 1
     - _Parallax: 0.005
     - _QueueOffset: 0
-    - _ReceiveShadows: 0
+    - _ReceiveShadows: 1
     - _RimIntensity: 0.65
     - _RimLayer4Mask: 0
     - _RimPower: 3.5
@@ -227,8 +227,8 @@ Material:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
     - _CliffColor: {r: 0.82689244, g: 1, b: 0.7216981, a: 1}
     - _CloudOffset: {r: 0, g: 0, b: 0, a: 0}
-    - _CloudScale: {r: 0.04, g: 0.04, b: 0, a: 0}
-    - _CloudSpeed: {r: 0.31, g: 0.04, b: 0, a: 0}
+    - _CloudScale: {r: 0.01, g: 0.01, b: 0, a: 0}
+    - _CloudSpeed: {r: 0, g: 0.7, b: 0.04, a: 0}
     - _Color: {r: 1, g: 1, b: 1, a: 1}
     - _CustomLightColor: {r: 1, g: 0.8402491, b: 0.5990566, a: 1}
     - _CustomLightDir: {r: 0.4, g: 0.8, b: 0.3, a: 0}
