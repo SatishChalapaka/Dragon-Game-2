@@ -11,6 +11,7 @@ public class GoldCounterUI : MonoBehaviour
 
     private void OnEnable()
     {
+        ResetGold();
         RewardPickup.OnRewardCollected += HandleRewardCollected;
     }
 
@@ -21,6 +22,7 @@ public class GoldCounterUI : MonoBehaviour
 
     private void Start()
     {
+        ResetGold();
         UpdateGoldUI();
     }
 
