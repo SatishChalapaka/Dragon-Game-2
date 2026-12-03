@@ -20,6 +20,8 @@ public class EnemyProjectile : MonoBehaviour
     private float remainingLifetime;
     private float activeDamage;
 
+    private bool isReturning;
+
     private void Awake()
     {
         rb = GetComponent<Rigidbody>();
@@ -27,9 +29,18 @@ public class EnemyProjectile : MonoBehaviour
 
         rb.useGravity = false;
         rb.isKinematic = true;
+
         rb.collisionDetectionMode =
             CollisionDetectionMode.ContinuousSpeculative;
 
+        activeDamage = damage;
+    }
+
+    private void OnEnable()
+    {
+        isReturning = false;
+        direction = Vector3.zero;
+        remainingLifetime = lifetime;
         activeDamage = damage;
     }
 
@@ -37,6 +48,8 @@ public class EnemyProjectile : MonoBehaviour
         Vector3 shootDirection,
         float damageMultiplier = 1f)
     {
+        isReturning = false;
+
         direction = shootDirection.normalized;
         remainingLifetime = lifetime;
 
@@ -45,12 +58,14 @@ public class EnemyProjectile : MonoBehaviour
         rb.position = transform.position;
 
         if (direction.sqrMagnitude > 0f)
+        {
             rb.rotation = Quaternion.LookRotation(direction);
+        }
     }
 
     private void FixedUpdate()
     {
-        if (direction.sqrMagnitude == 0f)
+        if (isReturning || direction.sqrMagnitude == 0f)
             return;
 
         rb.MovePosition(
@@ -65,12 +80,23 @@ public class EnemyProjectile : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
+        if (isReturning)
+            return;
+
+        // If the shield is touched, absorb the projectile.
+        if (other.GetComponentInParent<ShieldProtectionHitbox>() != null)
+        {
+            AbsorbByShield();
+            return;
+        }
+
         int otherLayer = 1 << other.gameObject.layer;
 
         if ((dragonLayers.value & otherLayer) == 0)
             return;
 
-        Health health = other.GetComponentInParent<Health>();
+        Health health =
+            other.GetComponentInParent<Health>();
 
         if (health == null)
             return;
@@ -80,13 +106,31 @@ public class EnemyProjectile : MonoBehaviour
         ReturnToPool();
     }
 
-    private void ReturnToPool()
+    public void AbsorbByShield()
     {
-        if (pooledObject == null)
+        if (isReturning)
             return;
 
+        Debug.Log(
+            $"{gameObject.name}: Absorbed by dragon shield!"
+        );
+
+        ReturnToPool();
+    }
+
+    private void ReturnToPool()
+    {
+        if (isReturning)
+            return;
+
+        isReturning = true;
         direction = Vector3.zero;
-        pooledObject.ReturnToPool();
+        remainingLifetime = 0f;
+
+        if (pooledObject != null)
+        {
+            pooledObject.ReturnToPool();
+        }
     }
 
     private void OnDisable()
@@ -94,5 +138,6 @@ public class EnemyProjectile : MonoBehaviour
         direction = Vector3.zero;
         remainingLifetime = 0f;
         activeDamage = damage;
+        isReturning = false;
     }
 }

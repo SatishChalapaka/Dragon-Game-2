@@ -20,7 +20,8 @@ public class DragonWeapon : MonoBehaviour
     private ShootingPattern shootingPattern =
         ShootingPattern.Single;
 
-    [SerializeField, Min(0.1f)] private float fireRate = 5f;
+    [Tooltip("Starting shots per second for this dragon. Minimum 10.")]
+    [SerializeField, Min(10f)] private float fireRate = 10f;
 
     [Header("Projectile Pattern")]
     [SerializeField, Min(2)] private int fanProjectileCount = 5;
@@ -31,6 +32,51 @@ public class DragonWeapon : MonoBehaviour
     [SerializeField, Min(1)] private int initialPoolSize = 30;
 
     private float nextFireTime;
+
+    private float baseFireRate;
+    private float fireRateBonus;
+    private float damageBonus;
+
+    private float baseProjectileDamage;
+
+    public float CurrentFireRate => fireRate;
+
+    public float CurrentFireInterval =>
+        1f / Mathf.Max(10f, fireRate);
+
+    public float StartingFireRate => baseFireRate;
+
+    private void Awake()
+    {
+        // Read this dragon's individual Inspector value.
+        baseFireRate = Mathf.Max(10f, fireRate);
+
+        fireRate = baseFireRate;
+
+        // Read original damage from the projectile prefab.
+        if (projectilePrefab != null)
+        {
+            DragonProjectile projectile =
+                projectilePrefab.GetComponent<DragonProjectile>();
+
+            if (projectile != null)
+            {
+                baseProjectileDamage = projectile.BaseDamage;
+            }
+            else
+            {
+                Debug.LogError(
+                    "DragonProjectile component is missing on prefab!"
+                );
+            }
+        }
+
+        Debug.Log(
+            $"{gameObject.name} INITIAL FIRE RATE: " +
+            $"{baseFireRate} shots per second",
+            this
+        );
+    }
 
     private void Start()
     {
@@ -65,7 +111,31 @@ public class DragonWeapon : MonoBehaviour
 
         Shoot();
 
-        nextFireTime = Time.time + (1f / fireRate);
+        float shotInterval =
+            1f / Mathf.Max(10f, fireRate);
+
+        nextFireTime = Time.time + shotInterval;
+    }
+
+    public void SetUpgradeBonuses(
+        float newFireRateBonus,
+        float newDamageBonus)
+    {
+        fireRateBonus = Mathf.Max(0f, newFireRateBonus);
+        damageBonus = Mathf.Max(0f, newDamageBonus);
+
+        // Individual starting fire rate + upgrade bonus.
+        fireRate = baseFireRate + fireRateBonus;
+
+        Debug.Log(
+            $"DRAGON WEAPON UPGRADED: {gameObject.name}\n" +
+            $"Starting Fire Rate: {baseFireRate}\n" +
+            $"Fire Rate Bonus: +{fireRateBonus}\n" +
+            $"Final Fire Rate: {fireRate} shots/sec\n" +
+            $"Shot Interval: {CurrentFireInterval:F3} seconds\n" +
+            $"Projectile Damage: {baseProjectileDamage + damageBonus}",
+            this
+        );
     }
 
     private void Shoot()
@@ -113,6 +183,10 @@ public class DragonWeapon : MonoBehaviour
 
             if (dragonProjectile != null)
             {
+                dragonProjectile.SetDamage(
+                    baseProjectileDamage + damageBonus
+                );
+
                 dragonProjectile.Launch(direction);
             }
             else
@@ -174,7 +248,16 @@ public class DragonWeapon : MonoBehaviour
 
     public void SetFireRate(float newFireRate)
     {
-        fireRate = Mathf.Max(0.1f, newFireRate);
+        // Preserve this dragon's upgrade bonus.
+        baseFireRate = Mathf.Max(10f, newFireRate);
+
+        fireRate = baseFireRate + fireRateBonus;
+
+        Debug.Log(
+            $"{gameObject.name} FIRE RATE UPDATED: " +
+            $"{fireRate} shots/sec",
+            this
+        );
     }
 
     public void SetPattern(ShootingPattern newPattern)

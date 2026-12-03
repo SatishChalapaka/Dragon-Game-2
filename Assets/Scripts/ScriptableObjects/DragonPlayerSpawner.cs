@@ -60,7 +60,6 @@ public class DragonPlayerSpawner : MonoBehaviour
 
         selectedDragon = dragonData;
 
-        // Replace the gameplay dragon only if one already exists.
         if (currentDragon != null)
         {
             SpawnDragon(selectedDragon);
@@ -126,7 +125,7 @@ public class DragonPlayerSpawner : MonoBehaviour
             return false;
         }
 
-        // Clear references to the previous dragon.
+        // Clear previous dragon references.
         if (enemySpawner != null)
             enemySpawner.ClearDragon();
 
@@ -136,14 +135,14 @@ public class DragonPlayerSpawner : MonoBehaviour
         if (backgroundScroller != null)
             backgroundScroller.ClearDragon();
 
-        // Destroy the previous gameplay dragon.
+        // Destroy previous gameplay dragon.
         if (currentDragon != null)
         {
             Destroy(currentDragon);
             currentDragon = null;
         }
 
-        // Spawn the selected dragon.
+        // Spawn selected dragon.
         currentDragon = Instantiate(
             dragonData.dragonPrefab,
             spawnPoint.position,
@@ -185,33 +184,71 @@ public class DragonPlayerSpawner : MonoBehaviour
             return false;
         }
 
-        // Connect the health UI.
-        if (dragonHealthUI != null)
+        // ==========================================
+        // APPLY DRAGON UPGRADES
+        // ==========================================
+
+        DragonUpgradeManager upgradeManager =
+            DragonUpgradeManager.Instance;
+
+        if (upgradeManager != null)
         {
-            dragonHealthUI.Initialize(health);
+            string dragonID = dragonData.dragonID;
+
+            int upgradeLevel =
+                upgradeManager.GetUpgradeLevel(dragonID);
+
+            float healthBonus =
+                upgradeManager.GetHealthBonus(dragonID);
+
+            float fireRateBonus =
+                upgradeManager.GetFireRateBonus(dragonID);
+
+            float damageBonus =
+                upgradeManager.GetDamageBonus(dragonID);
+
+            // Apply Health Upgrade.
+            health.SetUpgradeBonus(healthBonus);
+
+            // Apply Fire Rate and Damage Upgrades.
+            DragonWeapon weapon =
+                currentDragon.GetComponentInChildren<DragonWeapon>(true);
+
+            if (weapon != null)
+            {
+                weapon.SetUpgradeBonuses(
+                    fireRateBonus,
+                    damageBonus
+                );
+
+                Debug.Log(
+                    $"DRAGON UPGRADES APPLIED: {dragonData.dragonName}\n" +
+                    $"Upgrade Level: {upgradeLevel}\n" +
+                    $"Max Health: {health.MaxHealth}\n" +
+                    $"Fire Rate: {weapon.CurrentFireRate}\n" +
+                    $"Damage Bonus: +{damageBonus}"
+                );
+            }
+            else
+            {
+                Debug.LogError(
+                    "DragonPlayerSpawner: DragonWeapon not found!",
+                    currentDragon
+                );
+            }
         }
         else
         {
-            Debug.LogError(
-                "DragonPlayerSpawner: DragonHealthUI is not assigned!"
+            Debug.LogWarning(
+                "DragonPlayerSpawner: DragonUpgradeManager not found. " +
+                "Dragon spawned without upgrades."
             );
         }
 
-        // Connect the health impact panel.
-        if (healthImpactPanel != null)
-        {
-            healthImpactPanel.SetPlayerHealth(health);
+        // ==========================================
+        // CONNECT GAMEPLAY MANAGERS
+        // ==========================================
 
-            Debug.Log("Dragon HealthImpactPanel connected successfully.");
-        }
-        else
-        {
-            Debug.LogError(
-                "DragonPlayerSpawner: HealthImpactPanel is not assigned!"
-            );
-        }
-
-        // Connect the enemy spawner.
         if (enemySpawner != null)
         {
             enemySpawner.SetDragon(currentDragon.transform);
@@ -223,7 +260,6 @@ public class DragonPlayerSpawner : MonoBehaviour
             );
         }
 
-        // Connect the restart manager.
         if (gameRestartManager != null)
         {
             gameRestartManager.SetDragonReferences(
@@ -240,7 +276,6 @@ public class DragonPlayerSpawner : MonoBehaviour
             );
         }
 
-        // Connect the defeat manager to the runtime dragon.
         if (defeatManager != null)
         {
             defeatManager.SetPlayerDeathHandler(deathHandler);
@@ -252,7 +287,6 @@ public class DragonPlayerSpawner : MonoBehaviour
             );
         }
 
-        // Connect the background scrolling system.
         if (backgroundScroller != null)
         {
             backgroundScroller.SetDragon(currentDragon.transform);
@@ -264,7 +298,7 @@ public class DragonPlayerSpawner : MonoBehaviour
             );
         }
 
-        // Notify the wave manager that the dragon is ready.
+        // Notify wave manager.
         if (waveManager != null)
         {
             waveManager.SetGameplayReady();
@@ -276,9 +310,40 @@ public class DragonPlayerSpawner : MonoBehaviour
             );
         }
 
+        // ==========================================
+        // CONNECT GAMEPLAY UI AFTER WAVE SETUP
+        // ==========================================
+
+        if (dragonHealthUI != null)
+        {
+            dragonHealthUI.Initialize(health);
+        }
+        else
+        {
+            Debug.LogError(
+                "DragonPlayerSpawner: DragonHealthUI is not assigned!"
+            );
+        }
+
+        if (healthImpactPanel != null)
+        {
+            healthImpactPanel.SetPlayerHealth(health);
+
+            Debug.Log(
+                "Dragon HealthImpactPanel connected successfully."
+            );
+        }
+        else
+        {
+            Debug.LogError(
+                "DragonPlayerSpawner: HealthImpactPanel is not assigned!"
+            );
+        }
+
         Debug.Log(
-            "Gameplay dragon spawned successfully: " +
-            dragonData.dragonName
+            $"Gameplay dragon spawned successfully: {dragonData.dragonName}\n" +
+            $"Final Max Health: {health.MaxHealth}\n" +
+            $"Final Current Health: {health.CurrentHealth}"
         );
 
         return true;

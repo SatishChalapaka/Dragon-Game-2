@@ -10,7 +10,8 @@ public class RewardPickup : MonoBehaviour
     {
         Gold,
         Experience,
-        Health
+        Health,
+        Shield
     }
 
     [Header("Reward Settings")]
@@ -57,6 +58,9 @@ public class RewardPickup : MonoBehaviour
         if (isCollected)
             return;
 
+        if (dragon == null)
+            return;
+
         // Move continuously toward the dragon along -Z.
         transform.position +=
             Vector3.back * moveSpeed * Time.deltaTime;
@@ -84,25 +88,45 @@ public class RewardPickup : MonoBehaviour
         if (isCollected)
             return;
 
-        // Apply health reward directly.
-        if (rewardType == RewardType.Health)
-        {
-            pooledObject.ReturnToPool();
-            if (dragonHealth.CurrentHealth >= dragonHealth.MaxHealth)
-                return;
-
-            dragonHealth.Heal(amount);
-        }
-
+        // Mark collected before applying the reward.
         isCollected = true;
+
+        switch (rewardType)
+        {
+            case RewardType.Gold:
+                break;
+
+            case RewardType.Experience:
+                break;
+
+            case RewardType.Health:
+                dragonHealth.Heal(amount);
+                break;
+
+            case RewardType.Shield:
+                DragonShield shield =
+                    dragonHealth.GetComponent<DragonShield>();
+
+                // Fallback: add the component if the prefab
+                // does not already have it.
+                if (shield == null)
+                {
+                    shield =
+                        dragonHealth.gameObject.AddComponent<DragonShield>();
+                }
+
+                shield.ActivateShield(amount);
+                break;
+        }
 
         OnRewardCollected?.Invoke(rewardType, amount);
 
         Debug.Log(
-            "Collected " + rewardType + ": " + amount
+            $"Collected {rewardType}: {amount}"
         );
 
-        pooledObject.ReturnToPool();
+        if (pooledObject != null)
+            pooledObject.ReturnToPool();
     }
 
     private void OnDisable()

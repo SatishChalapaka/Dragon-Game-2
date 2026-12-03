@@ -8,7 +8,12 @@ public class DragonProjectile : MonoBehaviour
     [Header("Projectile Settings")]
     [SerializeField] private float speed = 20f;
     [SerializeField] private float lifetime = 4f;
-    [SerializeField] private float damage = 10f;
+    [SerializeField, Min(10f)] private float damage = 10f;
+
+    private float baseDamage;
+
+    // Always returns the original prefab damage.
+    public float BaseDamage => Mathf.Max(10f, damage);
 
     [Header("Collision Settings")]
     [SerializeField] private LayerMask enemyLayers;
@@ -24,11 +29,25 @@ public class DragonProjectile : MonoBehaviour
         rb = GetComponent<Rigidbody>();
         pooledObject = GetComponent<PooledObject>();
 
+        // Ensure starting projectile damage is at least 10.
+        baseDamage = Mathf.Max(10f, damage);
+        damage = baseDamage;
+
         rb.useGravity = false;
         rb.isKinematic = true;
 
         rb.collisionDetectionMode =
             CollisionDetectionMode.ContinuousSpeculative;
+
+        Debug.Log(
+            $"{gameObject.name} INITIAL PROJECTILE DAMAGE: {baseDamage}",
+            this
+        );
+    }
+
+    public void SetDamage(float newDamage)
+    {
+        damage = Mathf.Max(10f, newDamage);
     }
 
     public void Launch(Vector3 shootDirection)

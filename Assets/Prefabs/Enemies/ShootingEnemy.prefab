@@ -213,7 +213,7 @@ MonoBehaviour:
   xpPrefab: {fileID: 4249306136516204543, guid: aba22e69c5375f543bddb012fd17a619,
     type: 3}
   xpDropAmount: 1
-  scatterRadius: 0.8
+  scatterRadius: 2
   healthPrefab: {fileID: 4249306136516204543, guid: 07638be6ae640af4e87949c1f3c7db68,
     type: 3}
   healthDropChance: 0.1

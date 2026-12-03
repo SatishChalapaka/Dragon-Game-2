@@ -5,9 +5,13 @@ using UnityEngine;
 public class Health : MonoBehaviour, IDamageable
 {
     [Header("Health Settings")]
-    [SerializeField, Min(1f)] private float maxHealth = 100f;
+    [SerializeField, Min(100f)] private float maxHealth = 100f;
 
     private float baseMaxHealth;
+    private float upgradeHealthBonus;
+    private float waveHealthMultiplier = 1f;
+
+    private DragonShield dragonShield;
 
     public float MaxHealth => maxHealth;
     public float CurrentHealth { get; private set; }
@@ -20,8 +24,16 @@ public class Health : MonoBehaviour, IDamageable
 
     private void Awake()
     {
-        baseMaxHealth = maxHealth;
-        ResetHealth();
+        dragonShield = GetComponent<DragonShield>();
+
+        baseMaxHealth = Mathf.Max(100f, maxHealth);
+
+        RecalculateMaxHealth(false);
+
+        Debug.Log(
+            $"{gameObject.name} INITIAL MAX HEALTH: {MaxHealth}",
+            this
+        );
     }
 
     private void OnEnable()
@@ -29,10 +41,42 @@ public class Health : MonoBehaviour, IDamageable
         ResetHealth();
     }
 
+    public void SetUpgradeBonus(float bonus)
+    {
+        upgradeHealthBonus = Mathf.Max(0f, bonus);
+
+        RecalculateMaxHealth(true);
+
+        Debug.Log(
+            $"HEALTH UPGRADE: +{upgradeHealthBonus} | " +
+            $"MAX HEALTH: {MaxHealth}",
+            this
+        );
+    }
+
     public void ApplyWaveDifficulty(float healthMultiplier)
     {
-        maxHealth = baseMaxHealth * Mathf.Max(0.1f, healthMultiplier);
-        ResetHealth();
+        waveHealthMultiplier = Mathf.Max(0.1f, healthMultiplier);
+
+        RecalculateMaxHealth(true);
+    }
+
+    private void RecalculateMaxHealth(bool resetCurrentHealth)
+    {
+        maxHealth =
+            (baseMaxHealth + upgradeHealthBonus) *
+            waveHealthMultiplier;
+
+        maxHealth = Mathf.Max(1f, maxHealth);
+
+        if (resetCurrentHealth)
+        {
+            ResetHealth();
+        }
+        else
+        {
+            CurrentHealth = maxHealth;
+        }
     }
 
     public void TakeDamage(float damage)
@@ -40,17 +84,37 @@ public class Health : MonoBehaviour, IDamageable
         if (IsDead || damage <= 0f)
             return;
 
+        // Active shield blocks all incoming damage.
+        if (dragonShield != null && dragonShield.IsActive)
+        {
+            Debug.Log(
+                $"{gameObject.name}: DAMAGE BLOCKED BY SHIELD!"
+            );
+
+            return;
+        }
+
         float previousHealth = CurrentHealth;
 
-        CurrentHealth = Mathf.Max(0f, CurrentHealth - damage);
+        CurrentHealth = Mathf.Max(
+            0f,
+            CurrentHealth - damage
+        );
 
-        OnHealthChanged?.Invoke(this, previousHealth, CurrentHealth);
+        OnHealthChanged?.Invoke(
+            this,
+            previousHealth,
+            CurrentHealth
+        );
+
         OnDamaged?.Invoke(this, damage);
 
         if (CurrentHealth <= 0f)
             Die();
 
-        Debug.Log($"Current Health: {CurrentHealth}");
+        Debug.Log(
+            $"Current Health: {CurrentHealth}/{MaxHealth}"
+        );
     }
 
     public void Heal(float amount)
@@ -60,14 +124,23 @@ public class Health : MonoBehaviour, IDamageable
 
         float previousHealth = CurrentHealth;
 
-        CurrentHealth = Mathf.Min(maxHealth, CurrentHealth + amount);
+        CurrentHealth = Mathf.Min(
+            maxHealth,
+            CurrentHealth + amount
+        );
 
-        float actualHealing = CurrentHealth - previousHealth;
+        float actualHealing =
+            CurrentHealth - previousHealth;
 
         if (actualHealing <= 0f)
             return;
 
-        OnHealthChanged?.Invoke(this, previousHealth, CurrentHealth);
+        OnHealthChanged?.Invoke(
+            this,
+            previousHealth,
+            CurrentHealth
+        );
+
         OnHealed?.Invoke(this, actualHealing);
     }
 
@@ -78,7 +151,11 @@ public class Health : MonoBehaviour, IDamageable
         CurrentHealth = maxHealth;
         IsDead = false;
 
-        OnHealthChanged?.Invoke(this, previousHealth, CurrentHealth);
+        OnHealthChanged?.Invoke(
+            this,
+            previousHealth,
+            CurrentHealth
+        );
     }
 
     private void Die()
