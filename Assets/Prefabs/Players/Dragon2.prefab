@@ -459,6 +459,7 @@ GameObject:
   - component: {fileID: 1624449663174363208}
   - component: {fileID: 439408923955597619}
   - component: {fileID: 6405383432345202071}
+  - component: {fileID: 1303082936449408704}
   m_Layer: 3
   m_Name: Dragon2
   m_TagString: Untagged
@@ -655,6 +656,21 @@ MonoBehaviour:
   collidersToDisable: []
   renderersToHide:
   - {fileID: 5592842112528362677}
+--- !u!114 &1303082936449408704
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2343169450496417294}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0923749ba5af13d448cc3457f4d11d24, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  defaultShieldDuration: 5
+  shieldProtectionPrefab: {fileID: 6818100882730319127, guid: 890d2c5efaa5f3b4d98da9007e372bd9,
+    type: 3}
 --- !u!1 &2847519757385476290
 GameObject:
   m_ObjectHideFlags: 0

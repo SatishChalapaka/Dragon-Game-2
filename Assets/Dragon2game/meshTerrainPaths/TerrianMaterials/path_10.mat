@@ -16,8 +16,6 @@ Material:
   - _MACRO_VARIATION_ON
   m_InvalidKeywords:
   - _RECEIVESHADOWS_ON
-  - _USEADDITIONALLIGHTS_ON
-  - _USESCENEMAINLIGHT_ON
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
@@ -130,13 +128,13 @@ Material:
     - _ClearCoatMask: 0
     - _ClearCoatSmoothness: 0
     - _CliffBumpScale: 1
-    - _CliffNoiseScale: 0.08
+    - _CliffNoiseScale: 0.06
     - _CliffNoiseStrength: 0
-    - _CliffScale: 0.01
+    - _CliffScale: 0.02
     - _CliffSlopeSoftness: 0.211
     - _CliffSlopeThreshold: 0.084
-    - _CloudCoverage: 0.422
-    - _CloudShadowStrength: 0.304
+    - _CloudCoverage: 0.329
+    - _CloudShadowStrength: 0.597
     - _CloudSoftness: 0.326
     - _CoordSpace: 1
     - _Cull: 2
@@ -161,17 +159,17 @@ Material:
     - _GlossMapScale: 0
     - _Glossiness: 0
     - _GlossyReflections: 0
-    - _GradientRange: 20
-    - _GradientStartHeight: 0
+    - _GradientRange: 19.4
+    - _GradientStartHeight: -1.6
     - _GroundBumpScale: 1
     - _GroundScale: 0.01
     - _HeightNoiseScale: 0.08
     - _HeightNoiseStrength: 2.02
-    - _HeightOffset: 27.73
+    - _HeightOffset: 26
     - _HeightSpace: 1
     - _HillBlendRange: 16.2
     - _HillBumpScale: 1
-    - _HillScale: 0.03
+    - _HillScale: 0.05
     - _HillStartHeight: 5
     - _Layer4BumpScale: 1
     - _Layer4Mode: 0
@@ -205,23 +203,23 @@ Material:
     - _SrcBlendAlpha: 1
     - _Surface: 0
     - _TriplanarSharpness: 4
-    - _UseAdditionalLights: 1
-    - _UseSceneMainLight: 1
+    - _UseAdditionalLights: 0
+    - _UseSceneMainLight: 0
     - _WorkflowMode: 1
     - _XRMotionVectorsPass: 1
     - _ZWrite: 1
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
-    - _CliffColor: {r: 1, g: 0.83867925, b: 0.7311321, a: 1}
+    - _CliffColor: {r: 0.8113208, g: 0.8113208, b: 0.8113208, a: 1}
     - _CloudOffset: {r: 0, g: 0, b: 0, a: 0}
-    - _CloudScale: {r: 0.02, g: 0.02, b: 0, a: 0}
-    - _CloudSpeed: {r: 0.31, g: 0.04, b: 0, a: 0}
+    - _CloudScale: {r: 0.04, g: 0.04, b: 0, a: 0}
+    - _CloudSpeed: {r: 0.55, g: 0.28, b: 0, a: 0}
     - _Color: {r: 1, g: 1, b: 1, a: 1}
     - _CustomLightColor: {r: 1, g: 0.96, b: 0.9, a: 1}
     - _CustomLightDir: {r: 0.4, g: 0.8, b: 0.3, a: 0}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
-    - _GradientHighColor: {r: 1, g: 0.95, b: 0.85, a: 1}
-    - _GradientLowColor: {r: 0.95, g: 0.85, b: 0.75, a: 1}
+    - _GradientHighColor: {r: 0.8679245, g: 0.8637228, b: 0.85564256, a: 1}
+    - _GradientLowColor: {r: 0.7924528, g: 0.64403284, b: 0.48967603, a: 1}
     - _GroundColor: {r: 1, g: 1, b: 1, a: 1}
     - _HillColor: {r: 1, g: 0.86622804, b: 0.7122642, a: 1}
     - _Layer4Color: {r: 1, g: 1, b: 1, a: 1}
@@ -234,7 +232,6 @@ Material:
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
     - _UnlitAmbient: {r: 0.32, g: 0.22, b: 0.16, a: 1}
   m_BuildTextureStacks: []
-  m_AllowLocking: 1
 --- !u!114 &7992842250604910554
 MonoBehaviour:
   m_ObjectHideFlags: 11

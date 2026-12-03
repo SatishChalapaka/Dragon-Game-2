@@ -12,6 +12,7 @@ Material:
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords:
+  - _LAYER4_BLEND_ON
   - _RIM_LIGHT_ON
   m_InvalidKeywords:
   - _RECEIVESHADOWS_ON
@@ -137,7 +138,7 @@ Material:
     - _CloudCoverage: 0.42
     - _CloudShadowStrength: 0.401
     - _CloudSoftness: 0.326
-    - _CoordSpace: 1
+    - _CoordSpace: 0
     - _Cull: 2
     - _Cutoff: 0.5
     - _DetailAlbedoMapScale: 1
@@ -151,7 +152,7 @@ Material:
     - _EnableCloudShadows: 1
     - _EnableHeightGradient: 0
     - _EnableHillLayer: 1
-    - _EnableLayer4: 0
+    - _EnableLayer4: 1
     - _EnableMacroVariation: 0
     - _EnableNormalMaps: 1
     - _EnableRimLight: 1
@@ -233,6 +234,7 @@ Material:
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
     - _UnlitAmbient: {r: 0.26, g: 0.32, b: 0.44, a: 1}
   m_BuildTextureStacks: []
+  m_AllowLocking: 1
 --- !u!114 &2550551391771244391
 MonoBehaviour:
   m_ObjectHideFlags: 11

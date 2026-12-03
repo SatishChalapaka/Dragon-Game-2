@@ -24,13 +24,10 @@ Material:
   m_Shader: {fileID: 4800000, guid: 57ccea3f2824dc64e8e5904167c6117f, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
-  m_ValidKeywords:
-  - _HEIGHT_GRADIENT_ON
+  m_ValidKeywords: []
   m_InvalidKeywords:
   - _ENABLECLOUDSHADOWS_ON
   - _RECEIVESHADOWS_ON
-  - _USEADDITIONALLIGHTS_ON
-  - _USESCENEMAINLIGHT_ON
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
@@ -142,15 +139,15 @@ Material:
     - _BumpScale: 1
     - _ClearCoatMask: 0
     - _ClearCoatSmoothness: 0
-    - _CliffBumpScale: 0.4
+    - _CliffBumpScale: 2.66
     - _CliffNoiseScale: 0.11
     - _CliffNoiseStrength: 0
     - _CliffScale: 0.01
-    - _CliffSlopeSoftness: 0.037
-    - _CliffSlopeThreshold: 0.033
-    - _CloudCoverage: 0.47
-    - _CloudShadowStrength: 0.509
-    - _CloudSoftness: 0.225
+    - _CliffSlopeSoftness: 0.049
+    - _CliffSlopeThreshold: 0.069
+    - _CloudCoverage: 0.244
+    - _CloudShadowStrength: 0.396
+    - _CloudSoftness: 0.326
     - _CoordSpace: 1
     - _Cull: 2
     - _Cutoff: 0.5
@@ -163,7 +160,7 @@ Material:
     - _EnableAntiTiling: 0
     - _EnableCliffLayer: 1
     - _EnableCloudShadows: 1
-    - _EnableHeightGradient: 1
+    - _EnableHeightGradient: 0
     - _EnableHillLayer: 1
     - _EnableLayer4: 0
     - _EnableMacroVariation: 0
@@ -176,16 +173,16 @@ Material:
     - _GlossyReflections: 0
     - _GradientRange: 19.7
     - _GradientStartHeight: 59.56
-    - _GroundBumpScale: 0.8
+    - _GroundBumpScale: 1.64
     - _GroundScale: 0.01
     - _HeightNoiseScale: 0.08
-    - _HeightNoiseStrength: 2.59
-    - _HeightOffset: -75.6
+    - _HeightNoiseStrength: 0
+    - _HeightOffset: -71.48
     - _HeightSpace: 1
     - _HillBlendRange: 8.8
-    - _HillBumpScale: 2.38
-    - _HillScale: 0.07
-    - _HillStartHeight: 72.9
+    - _HillBumpScale: 1.06
+    - _HillScale: 0.02
+    - _HillStartHeight: 74.18
     - _Layer4BumpScale: 1
     - _Layer4Mode: 0
     - _Layer4NoiseOctaves: 0.598
@@ -218,17 +215,17 @@ Material:
     - _SrcBlendAlpha: 1
     - _Surface: 0
     - _TriplanarSharpness: 14.4
-    - _UseAdditionalLights: 1
-    - _UseSceneMainLight: 1
+    - _UseAdditionalLights: 0
+    - _UseSceneMainLight: 0
     - _WorkflowMode: 1
     - _XRMotionVectorsPass: 1
     - _ZWrite: 1
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
-    - _CliffColor: {r: 0.82689244, g: 1, b: 0.7216981, a: 1}
+    - _CliffColor: {r: 1, g: 1, b: 1, a: 1}
     - _CloudOffset: {r: 0, g: 0, b: 0, a: 0}
-    - _CloudScale: {r: 0.01, g: 0.01, b: 0, a: 0}
-    - _CloudSpeed: {r: 0, g: 0.7, b: 0.04, a: 0}
+    - _CloudScale: {r: 0.04, g: 0.04, b: 0, a: 0}
+    - _CloudSpeed: {r: 0.31, g: 0.04, b: 0, a: 0}
     - _Color: {r: 1, g: 1, b: 1, a: 1}
     - _CustomLightColor: {r: 1, g: 0.8402491, b: 0.5990566, a: 1}
     - _CustomLightDir: {r: 0.4, g: 0.8, b: 0.3, a: 0}
@@ -236,7 +233,7 @@ Material:
     - _GradientHighColor: {r: 0.9811321, g: 0.8634888, b: 0.83766466, a: 1}
     - _GradientLowColor: {r: 0.8726415, g: 0.9154911, b: 1, a: 1}
     - _GroundColor: {r: 1, g: 1, b: 1, a: 1}
-    - _HillColor: {r: 0.5691825, g: 1, b: 0.3537736, a: 1}
+    - _HillColor: {r: 0.5912713, g: 0.9339623, b: 0.4273318, a: 1}
     - _Layer4Color: {r: 1, g: 1, b: 1, a: 1}
     - _Layer4Emission: {r: 0, g: 0, b: 0, a: 1}
     - _MacroColorA: {r: 1, g: 0.8254717, b: 0.8254717, a: 1}

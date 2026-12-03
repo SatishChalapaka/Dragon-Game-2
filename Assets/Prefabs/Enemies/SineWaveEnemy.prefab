@@ -278,11 +278,16 @@ MonoBehaviour:
   xpPrefab: {fileID: 4249306136516204543, guid: aba22e69c5375f543bddb012fd17a619,
     type: 3}
   xpDropAmount: 0
+  xpDropChance: 0.35
   scatterRadius: 2
   healthPrefab: {fileID: 4249306136516204543, guid: 07638be6ae640af4e87949c1f3c7db68,
     type: 3}
   healthDropChance: 0.1
   healthRestoreAmount: 25
+  shieldPrefab: {fileID: 4249306136516204543, guid: 4ce2397fcf6927e47892675b688cb8a8,
+    type: 3}
+  shieldDropChance: 0.05
+  shieldDuration: 5
 --- !u!114 &-6255820860492713101
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -299,8 +304,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 8
   collisionDamage: 10
-  playerCollisionEffectPrefab: {fileID: 9002224779446851267, guid: ee6a36e86c2c9874c98b4306db9fe6c8,
-    type: 3}
+  playerCollisionEffectPrefab: {fileID: 0}
   enemyImpactEffectPrefab: {fileID: 9002224779446851267, guid: ee6a36e86c2c9874c98b4306db9fe6c8,
     type: 3}
   behindDragonDistance: 10

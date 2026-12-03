@@ -197,7 +197,7 @@ MonoBehaviour:
   healthRestoreAmount: 25
   shieldPrefab: {fileID: 4249306136516204543, guid: 4ce2397fcf6927e47892675b688cb8a8,
     type: 3}
-  shieldDropChance: 1
+  shieldDropChance: 0.05
   shieldDuration: 20
 --- !u!114 &6279270718106086051
 MonoBehaviour:

@@ -5923,7 +5923,12 @@ MonoBehaviour:
           type: 3}
         count: 10
         spawnInterval: 1.5
-      formations: []
+      formations:
+      - enemyPrefab: {fileID: 598432657227884863, guid: 19ace3002219fcb47a971eb4f336119f,
+          type: 3}
+        formationsToSpawn: 5
+        enemiesPerFormation: 5
+        formationSpawnInterval: 1
       bossPrefab: {fileID: 598432657227884863, guid: 545c12ebd90a0ea4183979f559b40add,
         type: 3}
       healthMultiplier: 1

@@ -215,7 +215,7 @@ Material:
     - _CliffColor: {r: 1, g: 0.83867925, b: 0.7311321, a: 1}
     - _CloudOffset: {r: 0, g: 0, b: 0, a: 0}
     - _CloudScale: {r: 0.02, g: 0.02, b: 0, a: 0}
-    - _CloudSpeed: {r: 0.2, g: 0.7, b: 0, a: 0}
+    - _CloudSpeed: {r: 0.31, g: 0.04, b: 0, a: 0}
     - _Color: {r: 1, g: 1, b: 1, a: 1}
     - _CustomLightColor: {r: 1, g: 0.96, b: 0.9, a: 1}
     - _CustomLightDir: {r: 0.4, g: 0.8, b: 0.3, a: 0}
