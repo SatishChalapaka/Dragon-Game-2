@@ -17,7 +17,7 @@ MonoBehaviour:
   description: 
   dragonPrefab: {fileID: 2343169450496417294, guid: be31cfc0e6ae1f1419d6724b4b16dee1,
     type: 3}
-  dragonIcon: {fileID: 21300000, guid: ae47b1733c71cfe4aa9ec31873592233, type: 3}
+  dragonIcon: {fileID: 21300000, guid: 67b3629edf8132044a87ef399e1292c7, type: 3}
   unlockedByDefault: 1
   maxHealth: 100
   moveSpeed: 25

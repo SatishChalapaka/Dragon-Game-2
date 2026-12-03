@@ -16,7 +16,33 @@ public class DragonPreviewController : MonoBehaviour
     private GameObject previewDragon;
     private bool isDragging;
     private float previousPointerX;
+    [SerializeField] private DragonPreviewController dragonPreviewController;
+[SerializeField] private GameObject shopPanel;
+[SerializeField] private GameObject mainMenuPanel;
+public void RefreshEquippedDragon()
+{
+    if (collectionManager == null)
+        collectionManager = DragonCollectionManager.Instance;
 
+    if (collectionManager == null)
+    {
+        Debug.LogError("DragonCollectionManager missing!");
+        return;
+    }
+
+    ShowPreview(collectionManager.SelectedDragon);
+
+    Debug.Log("Main Menu preview restored to equipped dragon: " +
+              collectionManager.SelectedDragon.dragonName);
+}
+public void CloseShop()
+{
+    if (dragonPreviewController != null)
+        dragonPreviewController.RefreshEquippedDragon();
+
+    shopPanel.SetActive(false);
+    mainMenuPanel.SetActive(true);
+}
     private void OnEnable()
     {
         if (collectionManager == null)
@@ -37,12 +63,18 @@ public class DragonPreviewController : MonoBehaviour
             return;
         }
 
-        CreatePreview(collectionManager.SelectedDragon);
+        ShowPreview(collectionManager.SelectedDragon);
     }
 
     private void HandleDragonSelected(DragonData dragon)
     {
-        CreatePreview(dragon);
+        ShowPreview(dragon);
+    }
+
+    // Can display locked dragons without equipping them.
+    public void ShowPreview(DragonData dragonData)
+    {
+        CreatePreview(dragonData);
     }
 
     private void CreatePreview(DragonData dragonData)
@@ -59,11 +91,9 @@ public class DragonPreviewController : MonoBehaviour
             return;
         }
 
-        // Remove the previous preview.
         if (previewDragon != null)
             Destroy(previewDragon);
 
-        // Create an inactive staging root.
         GameObject stagingRoot =
             new GameObject("DragonPreviewStaging");
 

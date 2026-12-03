@@ -16,7 +16,7 @@ GameObject:
   - component: {fileID: 6754658747205049335}
   - component: {fileID: 8191409148237584782}
   m_Layer: 7
-  m_Name: DragonProjectile
+  m_Name: DragonProjectileYellow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

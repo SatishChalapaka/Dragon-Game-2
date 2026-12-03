@@ -19,6 +19,7 @@ public class DragonCollectionUI : MonoBehaviour
     [SerializeField] private DragonCardUI dragonCardPrefab;
     [SerializeField] private DragonCollectionManager collectionManager;
     [SerializeField] private GoldManager goldManager;
+    [SerializeField] private DragonPreviewController previewController;
 
     [Header("Dragon Prices")]
     [SerializeField] private int defaultGoldCost = 500;
@@ -31,10 +32,6 @@ public class DragonCollectionUI : MonoBehaviour
         new List<DragonCardUI>();
 
     private bool isInitialized;
-
-    // =========================================
-    // INITIALIZATION
-    // =========================================
 
     private void Start()
     {
@@ -54,28 +51,19 @@ public class DragonCollectionUI : MonoBehaviour
 
         if (collectionManager == null)
         {
-            Debug.LogError(
-                "DragonCollectionUI: DragonCollectionManager missing!",
-                this
-            );
+            Debug.LogError("DragonCollectionUI: DragonCollectionManager missing!", this);
             return;
         }
 
         if (goldManager == null)
         {
-            Debug.LogError(
-                "DragonCollectionUI: GoldManager missing!",
-                this
-            );
+            Debug.LogError("DragonCollectionUI: GoldManager missing!", this);
             return;
         }
 
         if (content == null || dragonCardPrefab == null)
         {
-            Debug.LogError(
-                "DragonCollectionUI: UI references missing!",
-                this
-            );
+            Debug.LogError("DragonCollectionUI: UI references missing!", this);
             return;
         }
 
@@ -87,10 +75,6 @@ public class DragonCollectionUI : MonoBehaviour
         GenerateCards();
     }
 
-    // =========================================
-    // GENERATE CARDS
-    // =========================================
-
     private void GenerateCards()
     {
         ClearCards();
@@ -100,35 +84,23 @@ public class DragonCollectionUI : MonoBehaviour
             if (dragon == null)
                 continue;
 
-            DragonCardUI card = Instantiate(
-                dragonCardPrefab,
-                content
-            );
-
+            DragonCardUI card = Instantiate(dragonCardPrefab, content);
             spawnedCards.Add(card);
         }
 
         RefreshCards();
     }
 
-    // =========================================
-    // REFRESH CARDS
-    // =========================================
-
     private void RefreshCards()
     {
-        if (collectionManager == null ||
-            goldManager == null)
+        if (collectionManager == null || goldManager == null)
             return;
 
         for (int i = 0; i < spawnedCards.Count; i++)
         {
             DragonCardUI card = spawnedCards[i];
 
-            if (card == null)
-                continue;
-
-            if (i >= collectionManager.Dragons.Count)
+            if (card == null || i >= collectionManager.Dragons.Count)
                 continue;
 
             DragonData dragon = collectionManager.Dragons[i];
@@ -136,11 +108,8 @@ public class DragonCollectionUI : MonoBehaviour
             if (dragon == null)
                 continue;
 
-            bool unlocked =
-                collectionManager.IsUnlocked(dragon);
-
-            bool selected =
-                collectionManager.SelectedDragon == dragon;
+            bool unlocked = collectionManager.IsUnlocked(dragon);
+            bool selected = collectionManager.SelectedDragon == dragon;
 
             card.Setup(
                 dragon,
@@ -153,10 +122,6 @@ public class DragonCollectionUI : MonoBehaviour
         }
     }
 
-    // =========================================
-    // DRAGON PRICING
-    // =========================================
-
     private int GetGoldPrice(DragonData dragon)
     {
         foreach (DragonUnlockPrice price in dragonPrices)
@@ -168,38 +133,27 @@ public class DragonCollectionUI : MonoBehaviour
         return Mathf.Max(0, defaultGoldCost);
     }
 
-    // =========================================
-    // SELECT DRAGON
-    // =========================================
-
     private void HandleCardSelected(DragonData dragon)
     {
         if (dragon == null)
             return;
 
-        // Only unlocked dragons can be equipped.
+        // Always display the clicked dragon's preview.
+        if (previewController != null)
+            previewController.ShowPreview(dragon);
+
+        // Locked dragons can be previewed, but not equipped.
         if (!collectionManager.IsUnlocked(dragon))
         {
-            Debug.Log(
-                dragon.dragonName + " is locked. Purchase it first."
-            );
-
+            Debug.Log(dragon.dragonName + " is locked. Purchase it first.");
             return;
         }
 
-        if (collectionManager.SelectDragon(dragon.dragonID))
-        {
-            RefreshCards();
+        // Equip only an unlocked dragon.
+        collectionManager.SelectDragon(dragon.dragonID);
 
-            Debug.Log(
-                "Selected Dragon: " + dragon.dragonName
-            );
-        }
+        RefreshCards();
     }
-
-    // =========================================
-    // PURCHASE DRAGON
-    // =========================================
 
     private void HandlePurchase(DragonData dragon)
     {
@@ -216,9 +170,7 @@ public class DragonCollectionUI : MonoBehaviour
 
         if (price <= 0)
         {
-            Debug.LogWarning(
-                "Invalid dragon purchase price: " + price
-            );
+            Debug.LogWarning("Invalid dragon purchase price: " + price);
             return;
         }
 
@@ -228,48 +180,36 @@ public class DragonCollectionUI : MonoBehaviour
                 "Not enough Gold! Required: " + price +
                 ", Available: " + goldManager.TotalGold
             );
-
             return;
         }
 
-        // Deduct Gold.
         if (!goldManager.SpendGold(price))
         {
-            Debug.LogWarning(
-                "Dragon purchase failed. Gold was not deducted."
-            );
-
+            Debug.LogWarning("Dragon purchase failed. Gold was not deducted.");
             return;
         }
 
-        // Unlock dragon.
-        bool unlocked =
-            collectionManager.UnlockDragon(dragon.dragonID);
+        bool unlocked = collectionManager.UnlockDragon(dragon.dragonID);
 
         if (!unlocked)
         {
-            // Refund Gold if unlocking fails.
             goldManager.AddGold(price);
-
-            Debug.LogError(
-                "Dragon unlock failed. Gold has been refunded."
-            );
-
+            Debug.LogError("Dragon unlock failed. Gold has been refunded.");
             return;
         }
 
+        // Automatically equip the newly purchased dragon.
+        collectionManager.SelectDragon(dragon.dragonID);
+
+        // Refresh all cards: new dragon EQUIPPED, previous dragon EQUIP.
+        RefreshCards();
+
         Debug.Log(
             dragon.dragonName +
-            " purchased successfully for " +
+            " purchased and equipped successfully for " +
             price + " Gold!"
         );
-
-        RefreshCards();
     }
-
-    // =========================================
-    // EVENTS
-    // =========================================
 
     private void HandleDragonSelected(DragonData dragon)
     {
@@ -280,10 +220,6 @@ public class DragonCollectionUI : MonoBehaviour
     {
         RefreshCards();
     }
-
-    // =========================================
-    // CLEAR CARDS
-    // =========================================
 
     private void ClearCards()
     {
@@ -296,22 +232,12 @@ public class DragonCollectionUI : MonoBehaviour
         spawnedCards.Clear();
     }
 
-    // =========================================
-    // CLEANUP
-    // =========================================
-
     private void OnDestroy()
     {
         if (collectionManager != null)
-        {
-            collectionManager.OnDragonSelected -=
-                HandleDragonSelected;
-        }
+            collectionManager.OnDragonSelected -= HandleDragonSelected;
 
         if (goldManager != null)
-        {
-            goldManager.OnGoldChanged -=
-                HandleGoldChanged;
-        }
+            goldManager.OnGoldChanged -= HandleGoldChanged;
     }
 }
