@@ -21,6 +21,9 @@ public class RewardPickup : MonoBehaviour
     [Header("Movement Settings")]
     [SerializeField] private float moveSpeed = 5f;
 
+    [Header("Health Pickup Effect")]
+    [SerializeField] private GameObject healthParticlePickup;
+
     private Transform dragon;
     private PooledObject pooledObject;
 
@@ -55,10 +58,7 @@ public class RewardPickup : MonoBehaviour
 
     private void Update()
     {
-        if (isCollected)
-            return;
-
-        if (dragon == null)
+        if (isCollected || dragon == null)
             return;
 
         // Move continuously toward the dragon along -Z.
@@ -100,15 +100,22 @@ public class RewardPickup : MonoBehaviour
                 break;
 
             case RewardType.Health:
+                float previousHealth =
+                    dragonHealth.CurrentHealth;
+
                 dragonHealth.Heal(amount);
+
+                // Play the effect only if health was restored.
+                if (dragonHealth.CurrentHealth > previousHealth)
+                {
+                    PlayHealthPickupEffect(dragonHealth.transform);
+                }
                 break;
 
             case RewardType.Shield:
                 DragonShield shield =
                     dragonHealth.GetComponent<DragonShield>();
 
-                // Fallback: add the component if the prefab
-                // does not already have it.
                 if (shield == null)
                 {
                     shield =
@@ -127,6 +134,53 @@ public class RewardPickup : MonoBehaviour
 
         if (pooledObject != null)
             pooledObject.ReturnToPool();
+    }
+
+
+    private void PlayHealthPickupEffect(Transform target)
+    {
+        if (healthParticlePickup == null)
+        {
+            Debug.LogWarning(
+                "RewardPickup: Health Particle Pickup prefab is not assigned!",
+                this
+            );
+            return;
+        }
+
+        GameObject effect = Instantiate(
+            healthParticlePickup,
+            target
+        );
+
+        // Keep the effect at the dragon's local position.
+        effect.transform.localPosition = Vector3.zero;
+        effect.transform.localRotation = Quaternion.identity;
+
+        ParticleSystem[] particles =
+            effect.GetComponentsInChildren<ParticleSystem>(true);
+
+        float destroyDelay = 0f;
+
+        foreach (ParticleSystem particle in particles)
+        {
+            particle.Play(true);
+
+            ParticleSystem.MainModule main = particle.main;
+
+            float particleLifetime =
+                main.duration + main.startLifetime.constantMax;
+
+            destroyDelay = Mathf.Max(
+                destroyDelay,
+                particleLifetime
+            );
+        }
+
+        if (destroyDelay > 0f)
+            Destroy(effect, destroyDelay + 0.5f);
+        else
+            Destroy(effect, 3f);
     }
 
     private void OnDisable()

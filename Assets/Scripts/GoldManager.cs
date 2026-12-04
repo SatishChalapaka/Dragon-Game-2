@@ -93,14 +93,23 @@ public class GoldManager : MonoBehaviour
         if (type != RewardPickup.RewardType.Gold)
             return;
 
-        AddGold(amount);
+        // Coin collection already plays Coins_Collect
+        // through SoundManager's reward event listener.
+        AddGoldInternal(amount, false);
     }
 
     // =========================================
     // GOLD
     // =========================================
 
+    // Use this for daily rewards, gifts, bonuses,
+    // and other gold rewards.
     public void AddGold(int amount)
+    {
+        AddGoldInternal(amount, true);
+    }
+
+    private void AddGoldInternal(int amount, bool playRewardSound)
     {
         if (amount <= 0)
             return;
@@ -110,6 +119,11 @@ public class GoldManager : MonoBehaviour
         SaveGold();
 
         OnGoldChanged?.Invoke(TotalGold);
+
+        if (playRewardSound && SoundManager.Instance != null)
+        {
+            SoundManager.Instance.PlayCoinsReward();
+        }
 
         Debug.Log("Total Gold: " + TotalGold);
     }

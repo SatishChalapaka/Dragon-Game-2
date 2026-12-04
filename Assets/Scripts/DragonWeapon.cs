@@ -109,7 +109,14 @@ public class DragonWeapon : MonoBehaviour
         if (projectilePrefab == null)
             return;
 
+        // Fire all projectiles for this shooting cycle.
         Shoot();
+
+        // Play only ONE sound per shooting cycle.
+        if (SoundManager.Instance != null)
+        {
+            SoundManager.Instance.PlaySkillFire();
+        }
 
         float shotInterval =
             1f / Mathf.Max(10f, fireRate);

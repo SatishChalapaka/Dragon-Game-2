@@ -275,6 +275,7 @@ GameObject:
   - component: {fileID: 439408923955597619}
   - component: {fileID: 6405383432345202071}
   - component: {fileID: 3358316768521268166}
+  - component: {fileID: 736447251415206610}
   m_Layer: 3
   m_Name: Dragon1
   m_TagString: Untagged
@@ -487,6 +488,18 @@ MonoBehaviour:
   defaultShieldDuration: 5
   shieldProtectionPrefab: {fileID: 6818100882730319127, guid: 890d2c5efaa5f3b4d98da9007e372bd9,
     type: 3}
+--- !u!114 &736447251415206610
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2343169450496417294}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5953e341ae820f439ff8f635dea0e2b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &2589465414226704093
 GameObject:
   m_ObjectHideFlags: 0
