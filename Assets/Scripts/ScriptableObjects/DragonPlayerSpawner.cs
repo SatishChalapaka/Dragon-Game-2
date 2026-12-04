@@ -109,18 +109,10 @@ public class DragonPlayerSpawner : MonoBehaviour
             return false;
         }
 
-        if (gameplayRoot == null)
+        if (gameplayRoot == null || spawnPoint == null)
         {
             Debug.LogError(
-                "DragonPlayerSpawner: Gameplay Root is not assigned!"
-            );
-            return false;
-        }
-
-        if (spawnPoint == null)
-        {
-            Debug.LogError(
-                "DragonPlayerSpawner: Spawn Point is not assigned!"
+                "DragonPlayerSpawner: Gameplay Root or Spawn Point is missing!"
             );
             return false;
         }
@@ -135,7 +127,7 @@ public class DragonPlayerSpawner : MonoBehaviour
         if (backgroundScroller != null)
             backgroundScroller.ClearDragon();
 
-        // Destroy previous gameplay dragon.
+        // Destroy previous dragon.
         if (currentDragon != null)
         {
             Destroy(currentDragon);
@@ -185,6 +177,18 @@ public class DragonPlayerSpawner : MonoBehaviour
         }
 
         // ==========================================
+        // APPLY BASE HEALTH FROM DRAGON DATA
+        // ==========================================
+
+        health.SetBaseMaxHealth(dragonData.maxHealth);
+
+        Debug.Log(
+            $"DRAGON BASE HEALTH APPLIED: {dragonData.dragonName}\n" +
+            $"DragonData Max Health: {dragonData.maxHealth}\n" +
+            $"Current Max Health: {health.MaxHealth}"
+        );
+
+        // ==========================================
         // APPLY DRAGON UPGRADES
         // ==========================================
 
@@ -207,10 +211,8 @@ public class DragonPlayerSpawner : MonoBehaviour
             float damageBonus =
                 upgradeManager.GetDamageBonus(dragonID);
 
-            // Apply Health Upgrade.
             health.SetUpgradeBonus(healthBonus);
 
-            // Apply Fire Rate and Damage Upgrades.
             DragonWeapon weapon =
                 currentDragon.GetComponentInChildren<DragonWeapon>(true);
 
@@ -298,7 +300,10 @@ public class DragonPlayerSpawner : MonoBehaviour
             );
         }
 
-        // Notify wave manager.
+        // ==========================================
+        // NOTIFY WAVE MANAGER
+        // ==========================================
+
         if (waveManager != null)
         {
             waveManager.SetGameplayReady();
@@ -341,7 +346,8 @@ public class DragonPlayerSpawner : MonoBehaviour
         }
 
         Debug.Log(
-            $"Gameplay dragon spawned successfully: {dragonData.dragonName}\n" +
+            $"GAMEPLAY DRAGON SPAWNED: {dragonData.dragonName}\n" +
+            $"Base Health: {dragonData.maxHealth}\n" +
             $"Final Max Health: {health.MaxHealth}\n" +
             $"Final Current Health: {health.CurrentHealth}"
         );

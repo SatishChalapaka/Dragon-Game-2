@@ -37,8 +37,8 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_LocalScale: {x: 1.65, y: 1.65, z: 1.65}
+  m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 651093978886373962}
   - {fileID: 7247832609912460697}
@@ -57,7 +57,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e4996fee365dfb247a7df688a73fed64, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  maxHealth: 1000
+  healthType: 2
+  maxHealth: 500
 --- !u!114 &9138614531818461078
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -155,11 +156,15 @@ MonoBehaviour:
   xpPrefab: {fileID: 4249306136516204543, guid: aba22e69c5375f543bddb012fd17a619,
     type: 3}
   xpDropAmount: 0
+  xpDropChance: 0.35
   scatterRadius: 0.8
   healthPrefab: {fileID: 4249306136516204543, guid: 07638be6ae640af4e87949c1f3c7db68,
     type: 3}
   healthDropChance: 1
   healthRestoreAmount: 25
+  shieldPrefab: {fileID: 0}
+  shieldDropChance: 0.05
+  shieldDuration: 5
 --- !u!114 &4602183277846371435
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -218,7 +223,7 @@ MonoBehaviour:
   bossHealth: {fileID: 1443256877213839253}
   healthSlider: {fileID: 364554083776345818}
   healthBarVisual: {fileID: 5344386051001597554}
-  headOffset: {x: 0, y: 0, z: -3.5}
+  headOffset: {x: 0, y: 0, z: -5.5}
 --- !u!114 &3450970629907193179
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -235,7 +240,7 @@ MonoBehaviour:
   - {fileID: 651093978886373962}
   projectilePrefab: {fileID: 5042357904116284161, guid: 2bf9d20f694758645ba63f143529bb82,
     type: 3}
-  attackPattern: 1
+  attackPattern: 0
   attackInterval: 1.5
   fanProjectileCount: 5
   fanSpreadAngle: 60

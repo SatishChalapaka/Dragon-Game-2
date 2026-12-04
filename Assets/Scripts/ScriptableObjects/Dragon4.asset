@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 434c856f826bca447baab6b072484fe7, type: 3}
+  m_Name: Dragon4
+  m_EditorClassIdentifier: 
+  dragonID: dragon_004
+  dragonName: Scarlet Dragon
+  description: 
+  dragonPrefab: {fileID: 2343169450496417294, guid: 24c96058adafbdd4686c6e7afe90d568,
+    type: 3}
+  dragonIcon: {fileID: 21300000, guid: a6b89c9d94d871648a1f3f7bb666aaf0, type: 3}
+  unlockedByDefault: 0
+  maxHealth: 100
+  moveSpeed: 25
+  damage: 20

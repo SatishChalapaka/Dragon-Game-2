@@ -4,8 +4,18 @@ using UnityEngine;
 
 public class Health : MonoBehaviour, IDamageable
 {
+    public enum HealthType
+    {
+        Player,
+        Enemy,
+        Boss
+    }
+
+    [Header("Health Type")]
+    [SerializeField] private HealthType healthType = HealthType.Enemy;
+
     [Header("Health Settings")]
-    [SerializeField, Min(100f)] private float maxHealth = 100f;
+    [SerializeField] private float maxHealth = 100f;
 
     private float baseMaxHealth;
     private float upgradeHealthBonus;
@@ -13,6 +23,7 @@ public class Health : MonoBehaviour, IDamageable
 
     private DragonShield dragonShield;
 
+    public HealthType Type => healthType;
     public float MaxHealth => maxHealth;
     public float CurrentHealth { get; private set; }
     public bool IsDead { get; private set; }
@@ -26,7 +37,7 @@ public class Health : MonoBehaviour, IDamageable
     {
         dragonShield = GetComponent<DragonShield>();
 
-        baseMaxHealth = Mathf.Max(100f, maxHealth);
+        baseMaxHealth = maxHealth;
 
         RecalculateMaxHealth(false);
 
@@ -41,14 +52,34 @@ public class Health : MonoBehaviour, IDamageable
         ResetHealth();
     }
 
+    // Set the base health from DragonData.
+    public void SetBaseMaxHealth(float health)
+    {
+        if (healthType != HealthType.Player)
+            return;
+
+        baseMaxHealth = health;
+
+        RecalculateMaxHealth(true);
+
+        Debug.Log(
+            $"PLAYER BASE HEALTH SET: {baseMaxHealth}\n" +
+            $"FINAL MAX HEALTH: {MaxHealth}",
+            this
+        );
+    }
+
     public void SetUpgradeBonus(float bonus)
     {
+        if (healthType != HealthType.Player)
+            return;
+
         upgradeHealthBonus = Mathf.Max(0f, bonus);
 
         RecalculateMaxHealth(true);
 
         Debug.Log(
-            $"HEALTH UPGRADE: +{upgradeHealthBonus} | " +
+            $"PLAYER HEALTH UPGRADE: +{upgradeHealthBonus} | " +
             $"MAX HEALTH: {MaxHealth}",
             this
         );
@@ -56,6 +87,9 @@ public class Health : MonoBehaviour, IDamageable
 
     public void ApplyWaveDifficulty(float healthMultiplier)
     {
+        if (healthType != HealthType.Player)
+            return;
+
         waveHealthMultiplier = Mathf.Max(0.1f, healthMultiplier);
 
         RecalculateMaxHealth(true);
@@ -63,11 +97,16 @@ public class Health : MonoBehaviour, IDamageable
 
     private void RecalculateMaxHealth(bool resetCurrentHealth)
     {
-        maxHealth =
-            (baseMaxHealth + upgradeHealthBonus) *
-            waveHealthMultiplier;
-
-        maxHealth = Mathf.Max(1f, maxHealth);
+        if (healthType == HealthType.Player)
+        {
+            maxHealth =
+                (baseMaxHealth + upgradeHealthBonus) *
+                waveHealthMultiplier;
+        }
+        else
+        {
+            maxHealth = baseMaxHealth;
+        }
 
         if (resetCurrentHealth)
         {
@@ -84,7 +123,6 @@ public class Health : MonoBehaviour, IDamageable
         if (IsDead || damage <= 0f)
             return;
 
-        // Active shield blocks all incoming damage.
         if (dragonShield != null && dragonShield.IsActive)
         {
             Debug.Log(

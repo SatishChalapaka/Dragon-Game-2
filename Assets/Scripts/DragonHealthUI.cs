@@ -14,17 +14,13 @@ public class DragonHealthUI : MonoBehaviour
     {
         if (health == null)
         {
-            Debug.LogError(
-                "DragonHealthUI: Health reference is missing!"
-            );
+            Debug.LogError("DragonHealthUI: Health reference is missing!");
             return;
         }
 
         if (healthSlider == null)
         {
-            Debug.LogError(
-                "DragonHealthUI: Health Slider is not assigned!"
-            );
+            Debug.LogError("DragonHealthUI: Health Slider is not assigned!");
             return;
         }
 
@@ -32,16 +28,36 @@ public class DragonHealthUI : MonoBehaviour
 
         playerHealth = health;
 
-        playerHealth.OnHealthChanged += UpdateHealthBar;
-        isSubscribed = true;
+        if (isActiveAndEnabled)
+            Subscribe();
 
         RefreshHealthBar();
 
         Debug.Log(
             $"DragonHealthUI INITIALIZED\n" +
+            $"Player: {playerHealth.gameObject.name}\n" +
             $"Max Health: {playerHealth.MaxHealth}\n" +
             $"Current Health: {playerHealth.CurrentHealth}"
         );
+    }
+
+    private void Subscribe()
+    {
+        if (playerHealth == null || isSubscribed)
+            return;
+
+        playerHealth.OnHealthChanged += UpdateHealthBar;
+        isSubscribed = true;
+    }
+
+    private void Unsubscribe()
+    {
+        if (isSubscribed && playerHealth != null)
+        {
+            playerHealth.OnHealthChanged -= UpdateHealthBar;
+        }
+
+        isSubscribed = false;
     }
 
     private void RefreshHealthBar()
@@ -50,17 +66,10 @@ public class DragonHealthUI : MonoBehaviour
             return;
 
         healthSlider.minValue = 0f;
-        healthSlider.maxValue = Mathf.Max(
-            1f,
-            playerHealth.MaxHealth
-        );
+        healthSlider.maxValue = playerHealth.MaxHealth;
 
         healthSlider.SetValueWithoutNotify(
-            Mathf.Clamp(
-                playerHealth.CurrentHealth,
-                0f,
-                healthSlider.maxValue
-            )
+            playerHealth.CurrentHealth
         );
 
         Debug.Log(
@@ -73,25 +82,12 @@ public class DragonHealthUI : MonoBehaviour
         float previousHealth,
         float currentHealth)
     {
-        if (healthSlider == null || playerHealth == null)
+        if (health != playerHealth || healthSlider == null)
             return;
 
-        if (health != playerHealth)
-            return;
+        healthSlider.maxValue = health.MaxHealth;
 
-        healthSlider.minValue = 0f;
-        healthSlider.maxValue = Mathf.Max(
-            1f,
-            health.MaxHealth
-        );
-
-        healthSlider.SetValueWithoutNotify(
-            Mathf.Clamp(
-                currentHealth,
-                0f,
-                healthSlider.maxValue
-            )
-        );
+        healthSlider.SetValueWithoutNotify(currentHealth);
 
         Debug.Log(
             $"HEALTH BAR UPDATED: {currentHealth}/{health.MaxHealth}"
@@ -100,13 +96,8 @@ public class DragonHealthUI : MonoBehaviour
 
     private void OnEnable()
     {
-        if (playerHealth != null && !isSubscribed)
-        {
-            playerHealth.OnHealthChanged += UpdateHealthBar;
-            isSubscribed = true;
-
-            RefreshHealthBar();
-        }
+        Subscribe();
+        RefreshHealthBar();
     }
 
     private void OnDisable()
@@ -117,15 +108,5 @@ public class DragonHealthUI : MonoBehaviour
     private void OnDestroy()
     {
         Unsubscribe();
-    }
-
-    private void Unsubscribe()
-    {
-        if (isSubscribed && playerHealth != null)
-        {
-            playerHealth.OnHealthChanged -= UpdateHealthBar;
-        }
-
-        isSubscribed = false;
     }
 }
